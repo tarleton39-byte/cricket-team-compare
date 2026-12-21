@@ -192,10 +192,10 @@ function renderTeam(){
  const w={balls:0,runs:0,wkts:0,x:0}; for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
  const rk=(k,low)=>` <span style="font-size:14px;font-weight:500;color:#55534D">${ord(rank(k,low))} of 10</span>`;
  $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
- $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Average batter's average is the mean of each batter's own average (runs per dismissal, 4+ innings): ours against every other batter in the league. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Indv. batting average is the mean of each batter's own average (runs per dismissal, 4+ innings): ours against every other batter in the league. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
  $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
   +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
-  +pcard("Average batter's average",ba.us.toFixed(1),ba.us-ba.them,false)
+  +pcard("Indv. batting average",ba.us.toFixed(1),ba.us-ba.them,false)
   +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
