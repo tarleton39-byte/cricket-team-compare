@@ -64,10 +64,6 @@ tbody th{font-weight:600;text-align:left}
 <div class="wrap">
 <header>
 <div class="col">
-<nav role="tablist" aria-label="Comparison view">
-<button role="tab" id="tab-one" aria-selected="true">One opponent</button>
-<button role="tab" id="tab-comp" aria-selected="false">Whole competition</button>
-</nav>
 <div class="row"><span class="eyebrow" id="grade"></span><span class="pill" id="src"></span></div>
 <h1 class="disp" id="title"></h1>
 </div>
@@ -132,11 +128,9 @@ function init(){
  $("grade").textContent=D.grade;
  $("src").textContent="From PlayHQ"+" · rounds "+D.rounds+" · updated "+D.updated;
  $("mine").innerHTML=`<option>${esc(short(D.us))} (${ord(D.ladder[D.us])})</option>`;
- $("opp").innerHTML=others.map(k=>`<option value="${esc(k)}">${esc(short(k))} (${ord(D.ladder[k])})</option>`).join("");
- opp=others[0];
- $("opp").onchange=e=>{opp=e.target.value;render();};
- $("tab-one").onclick=()=>{view="one";render();};
- $("tab-comp").onclick=()=>{view="comp";render();};
+ $("opp").innerHTML=`<option value="__comp">Whole competition</option>`+others.map(k=>`<option value="${esc(k)}">${esc(short(k))} (${ord(D.ladder[k])})</option>`).join("");
+ opp=others[0]; $("opp").value=opp;
+ $("opp").onchange=e=>{opp=e.target.value;view=opp==="__comp"?"comp":"one";render();};
  $("foot").textContent="Source: PlayHQ scorecards, "+D.grade+", rounds "+D.rounds+" (as of "+D.updated+"). Runs are off the bat, so extras aren’t counted. Retired not out counts as not out, so Avg can look high for batters who retire; Runs/inn is the fairer comparison. Only first name and surname initial are shown.";
  render();
 }
@@ -146,8 +140,6 @@ function rank(key,low){const ks=Object.keys(D.teams).sort((a,b)=>low?M[a][key]-M
 function render(){
  const comp=view==="comp", U=M[D.us], O=comp?M.__comp:M[opp];
  const oName=comp?"Competition":short(opp), oColor=comp?"var(--comp)":"var(--opp)", oText=comp?"var(--mute)":"var(--oppT)";
- $("tab-one").setAttribute("aria-selected",!comp);$("tab-comp").setAttribute("aria-selected",comp);
- $("oppWrap").hidden=comp;
  $("title").textContent=short(D.us)+" vs "+(comp?"the whole competition":short(opp));
  $("h2h-title").textContent=comp?"Us against the competition":"Head to head";
  $("h2h-sub").textContent=comp?"Competition is the other nine teams combined. Rank is out of all ten teams.":short(opp)+" are "+ord(D.ladder[opp])+" on the ladder. "+short(D.us)+" are "+ord(D.ladder[D.us])+".";
