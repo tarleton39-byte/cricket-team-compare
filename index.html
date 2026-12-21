@@ -209,11 +209,11 @@ function renderTeam(){
  $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
  $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Bowling is compared with the league average bowler. Balls per dismissal is compared with the other nine teams combined. How we get out: each figure is our count of that dismissal, with the difference from what the other nine teams would have lost over the same number of innings. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
  $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
-  +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
   +pcard("Runs per batter per innings",ri.us.toFixed(1),ri.us-ri.them,false)
+  +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false)
   +pcard("Balls faced per innings (per batter)",(tb.balls/tb.inns).toFixed(1),tb.balls/tb.inns-L.bat.bpi,false)
-  +pcard("Balls per dismissal",bpo.us.toFixed(1),bpo.us-bpo.them,false)
-  +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false);
+  +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
+  +pcard("Balls per dismissal",bpo.us.toFixed(1),bpo.us-bpo.them,false);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
   +pcard("Economy",econ.toFixed(2),econ-L.bowl.econ,true)
@@ -233,9 +233,9 @@ function renderPlayer(){
  $("pldis").innerHTML="";
  $("plbat").innerHTML=pcard("Runs ("+b.inns+" innings)",b.runs,b.runs-b.inns*L.bat.rpi,false,0)
   +pcard("Runs per innings",(b.runs/b.inns).toFixed(1),b.runs/b.inns-L.bat.rpi,false)
-  +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false)
   +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false)
   +pcard("Balls faced per innings",(b.balls/b.inns).toFixed(1),b.balls/b.inns-L.bat.bpi,false)
+  +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false)
   +pcard("Balls per dismissal",b.outs?(b.balls/b.outs).toFixed(1):"–",b.outs?b.balls/b.outs-L.bat.bpo:null,false);
  $("bowlh").hidden=!w;
  if(!w){$("plbowl").innerHTML="";return;}
