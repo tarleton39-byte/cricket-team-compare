@@ -84,10 +84,9 @@ tbody th{font-weight:600;text-align:left}
 
 <section class="card panel">
 <div class="row" style="justify-content:space-between;align-items:flex-end">
-<div class="col" style="gap:4px"><h2 class="disp">How they get out</h2><div class="sub" id="dis-sub"></div></div>
-<div class="legend" id="legend"></div>
+<div class="col" style="gap:4px"><h2 class="disp">How we compare with the league</h2><div class="sub">Each main measure as a percentage from the league average. Above the line is better than average, below is worse.</div></div>
 </div>
-<div class="split"><div class="bars" id="bars"></div><div class="side" id="side"></div></div>
+<div id="plchart"></div>
 </section>
 
 <section class="col" style="gap:14px">
@@ -101,7 +100,6 @@ tbody th{font-weight:600;text-align:left}
 <div class="col" style="gap:6px"><label for="pl">Player</label><select id="pl"></select></div>
 </div>
 <div class="sub" id="plnote"></div>
-<div id="plchart"></div>
 <h3 class="disp" style="font-size:20px;margin:6px 0 0">Batting</h3>
 <div class="grid4" id="plbat"></div>
 <div class="grid4" id="pldis"></div>
@@ -155,16 +153,6 @@ function render(){
   if(comp)note+=" · "+ord(rank(k,low))+(low?" fewest":"")+" of 10";
   return `<div class="card stat"><div class="lbl">${lbl}</div><div class="nums"><div><div class="who" style="color:var(--usT)">Alphington</div><div class="big disp">${f1(U[k])}</div></div><div style="text-align:right"><div class="who" style="color:${oText}">${comp?"Competition":"Opponent"}</div><div class="big disp">${f1(O[k])}</div></div></div><div class="note">${esc(note)}</div></div>`;};
  $("cards").innerHTML=card("Runs per innings","rpi")+card("Batting average","avg")+card("Strike rate","sr")+card("Wickets lost per innings","wpi",true);
- $("dis-sub").textContent="Share of wickets lost by method: Alphington "+U.outs+" wickets, "+oName+" "+O.outs;
- $("legend").innerHTML=`<span><span class="sw" style="background:var(--us)"></span>Alphington</span><span><span class="sw" style="background:${oColor}"></span>${esc(oName)}</span>`;
- const su={},so={};for(const [m] of METHODS){su[m]=U.modes[m]/U.outs;so[m]=O.modes[m]/O.outs;}
- const mx=Math.max(...METHODS.map(([m])=>Math.max(su[m],so[m])));
- $("bars").innerHTML=METHODS.map(([m,l])=>`<div class="brow" role="group" aria-label="${l}: Alphington ${Math.round(100*su[m])}%, ${esc(oName)} ${Math.round(100*so[m])}%"><div class="m">${l}</div><div>
-  <div class="bl"><div class="track"><div class="fill" style="width:${(100*su[m]/mx).toFixed(1)}%;background:var(--us)"></div></div><div class="val"><strong>${Math.round(100*su[m])}%</strong> <span style="color:var(--mute)">${U.modes[m]}</span></div></div>
-  <div class="bl"><div class="track"><div class="fill" style="width:${(100*so[m]/mx).toFixed(1)}%;background:${oColor}"></div></div><div class="val"><strong>${Math.round(100*so[m])}%</strong> <span style="color:var(--mute)">${comp?"":O.modes[m]}</span></div></div></div></div>`).join("");
- const top=t=>{const m=["bowled","caught","runout"].reduce((a,b)=>t.modes[b]>t.modes[a]?b:a);return [HOW[m],`${t.modes[m]} of ${t.outs} wickets · ${Math.round(100*t.modes[m]/t.outs)}%`];};
- const [ul,ud]=top(U),[ol,od]=top(O);
- $("side").innerHTML=`<div class="eyebrow">Most common way out</div><div class="col" style="gap:4px"><div style="font-size:14px;font-weight:600;color:var(--usT)"><span class="sw" style="background:var(--us)"></span>Alphington</div><div class="k disp">${ul}</div><div class="sub">${ud}</div></div><div style="height:1px;background:#DDD8CA"></div><div class="col" style="gap:4px"><div style="font-size:14px;font-weight:600;color:${oText}"><span class="sw" style="background:${oColor}"></span>${esc(oName)}</div><div class="k disp">${ol}</div><div class="sub">${od}</div></div>`;
  const row=p=>`<tr><th scope="row">${esc(p[0])}</th><td>${p[1]}</td><td style="font-weight:600">${p[2]}</td><td>${p[1]?(p[2]/p[1]).toFixed(1):"–"}</td><td>${f1(p[3])}</td><td>${f1(p[4])}</td><td class="l"><span class="chip">${HOW[p[5]]||p[5]}</span></td></tr>`;
  const usTable=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--usT)"><span class="sw" style="background:var(--us)"></span>${esc(short(D.us))}</div><div class="scroll"><table style="min-width:560px"><thead><tr><th class="l">Batter</th><th>Inns</th><th>Runs</th><th>Runs/inn</th><th>Avg</th><th>SR</th><th>Bowled</th><th>Caught</th><th>Run out</th><th>Other</th></tr></thead><tbody>${usBody()}</tbody></table></div></div>`;
  let other;
@@ -186,7 +174,7 @@ function isSub(n){return /^\(sub\)/.test(n);}
 function subsLast(a,k){k=k||(x=>x[0]);return a.map((x,i)=>[x,i]).sort((p,q)=>(isSub(k(p[0]))-isSub(k(q[0])))||p[1]-q[1]).map(p=>p[0]);}
 function initPlayer(){
  const wait=setInterval(()=>{ if(!D||!D.league)return; clearInterval(wait);
-  PL.players=subsLast(PL.players,p=>p.n); render();
+  PL.players=subsLast(PL.players,p=>p.n); render(); drawChart(teamGroups());
   $("plsec").hidden=false;
   $("pl").innerHTML=`<option value="team">Whole team</option>`+PL.players.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
   $("pl").value="team"; $("pl").onchange=renderPlayer; renderPlayer(); },100);
@@ -198,15 +186,39 @@ function pcard(label,value,diff,lowerBetter,unit){
  return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
 }
 function drawChart(groups){
- const rows=[];groups.forEach(([g,ms])=>{ms.forEach(m=>{const d=m[1]-m[2],pct=m[2]?100*d/m[2]:0,good=m[3]?d<0:d>0;rows.push({g,l:m[0],d,pct,good,dec:m[4]==null?1:m[4]});});});
- const max=Math.max(25,...rows.map(r=>Math.abs(r.pct)));let last="",h="";
- for(const r of rows){
-  if(r.g!==last){h+=`<div class="sub" style="font-weight:600;margin:12px 0 4px">${r.g}</div>`;last=r.g;}
-  const w=Math.min(50,Math.abs(r.pct)/max*50),flat=Math.abs(r.pct)<0.5,col=flat?"#948F80":r.good?"#2F5A23":"#A84A0E";
-  const left=r.good?50:50-w, txt=(r.d>=0?"+":"−")+Math.abs(r.d).toFixed(r.dec)+" ("+(r.pct>=0?"+":"−")+Math.abs(r.pct).toFixed(0)+"%)";
-  h+=`<div style="display:grid;grid-template-columns:minmax(120px,210px) 1fr minmax(100px,130px);align-items:center;gap:10px;margin:5px 0"><div style="font-size:14px">${r.l}</div><div style="position:relative;height:18px;background:#F1EEE3;border-radius:4px"><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#C9C4B4"></div><div style="position:absolute;top:2px;bottom:2px;left:${left}%;width:${w}%;background:${col};border-radius:3px"></div></div><div style="font-size:14px;font-weight:600;color:${col}">${txt}</div></div>`;
+ const pts=[];groups.forEach(([g,ms])=>ms.forEach(m=>{const d=m[1]-m[2],pct=m[2]?100*d/m[2]:0,good=m[3]?d<0:d>0;pts.push({g,l:m[0],d,pct,good,y:good?Math.abs(pct):-Math.abs(pct),dec:m[4]==null?1:m[4]});}));
+ const W=940,H=380,L=56,R=16,T=34,B=86,max=Math.max(30,Math.ceil(Math.max(...pts.map(p=>Math.abs(p.y)))/10)*10),pw=(W-L-R)/pts.length;
+ const X=i=>L+pw*(i+0.5),Y=v=>T+(H-T-B)*(1-(v+max)/(2*max));
+ let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Main measures as a percentage from the league average" style="display:block;font-family:inherit">`;
+ for(const v of [-max,-max/2,0,max/2,max]){svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?"#948F80":"#E2DED2"}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="5 4"':""}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v>0?"+":v<0?"−":""}${Math.abs(v)}%</text>`;}
+ svg+=`<text x="${L+4}" y="${Y(0)-6}" font-size="12" fill="#55534D">League average</text><text x="${L}" y="14" font-size="12" fill="#2F5A23">Better</text><text x="${L}" y="${H-B+2}" font-size="12" fill="#A84A0E">Worse</text>`;
+ let start=0;
+ for(let k=0;k<=pts.length;k++){
+  if(k===pts.length||pts[k].g!==pts[start].g){
+   const seg=pts.slice(start,k);
+   svg+=`<polyline fill="none" stroke="#2B5FA8" stroke-width="2.5" stroke-linejoin="round" points="${seg.map((p,j)=>X(start+j)+","+Y(p.y)).join(" ")}"/>`;
+   svg+=`<text x="${(X(start)+X(k-1))/2}" y="${H-8}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">${pts[start].g}</text>`;
+   if(k<pts.length)svg+=`<line x1="${L+pw*k}" x2="${L+pw*k}" y1="${T}" y2="${H-B+40}" stroke="#E2DED2" stroke-dasharray="3 4"/>`;
+   start=k;}
  }
- $("plchart").innerHTML=`<div class="card" style="padding:20px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:2px"><span>Worse than league average</span><span>Better than league average</span></div>${h}<div class="sub" style="margin-top:10px;font-size:13px">Bars show how far from the league average, as a percentage, with better always to the right. The figure is the raw difference.</div></div>`;
+ pts.forEach((p,i)=>{
+  const col=Math.abs(p.pct)<0.5?"#948F80":p.good?"#2F5A23":"#A84A0E",x=X(i),y=Y(p.y);
+  svg+=`<circle cx="${x}" cy="${y}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  svg+=`<text x="${x}" y="${p.y>=0?y-12:y+22}" text-anchor="middle" font-size="13" font-weight="600" fill="${col}">${(p.pct>=0?"+":"−")+Math.abs(p.pct).toFixed(0)}%</text>`;
+  const words=p.l.split(" "),lines=[],cur=[];for(const w of words){if((cur.concat(w)).join(" ").length>13&&cur.length){lines.push(cur.join(" "));cur.length=0;}cur.push(w);}lines.push(cur.join(" "));
+  svg+=`<text text-anchor="middle" font-size="12" fill="#1C1B18">${lines.map((t,j)=>`<tspan x="${x}" y="${H-B+22+j*14}">${esc(t)}</tspan>`).join("")}</text>`;
+ });
+ svg+="</svg>";
+ $("plchart").innerHTML=`<div class="card" style="padding:16px 12px 8px">${svg}<div class="sub" style="font-size:13px;padding:0 8px 8px">Whole team against the league average. Lines join the measures in each group. A measure where lower is better (wickets lost, economy, wides and no-balls) is flipped, so above the line is always better. Raw figures are in the cards below.</div></div>`;
+}
+function teamGroups(){
+ const U=M[D.us],O=M.__comp,L=D.league,P=PL.players.filter(p=>p.bowl),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,T=D.teams[D.us];
+ const ri={us:mean(D.compTop.filter(r=>r[1]===D.us&&r[2]>=4).map(r=>r[3]/r[2])),them:mean(D.compTop.filter(r=>r[1]!==D.us&&r[2]>=4).map(r=>r[3]/r[2]))};
+ const tb=PL.players.reduce((z,p)=>({inns:z.inns+p.bat.inns,balls:z.balls+p.bat.balls}),{inns:0,balls:0});
+ const oth=Object.entries(D.teams).filter(e=>e[0]!==D.us).map(e=>e[1]),bpo={us:T.b/T.o,them:oth.reduce((x,v)=>x+v.b,0)/oth.reduce((x,v)=>x+v.o,0)};
+ const w={balls:0,runs:0,wkts:0,x:0};for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
+ const ov=w.balls/6,econ=w.runs/ov;
+ return [["Batting",[["Runs per innings",U.rpi,O.rpi],["Runs per batter per innings",ri.us,ri.them],["Strike rate",U.sr,O.sr],["Balls faced per innings",tb.balls/tb.inns,L.bat.bpi],["Wickets lost per innings",U.wpi,O.wpi,true],["Balls per dismissal",bpo.us,bpo.them]]],["Bowling",[["Wickets taken",w.wkts,ov*L.bowl.wpo],["Economy",econ,L.bowl.econ,true],["Wides + no-balls per over",w.x/ov,L.bowl.xpo,true]]]];
 }
 function renderTeam(){
  $("bowlh").hidden=false;
@@ -227,7 +239,6 @@ function renderTeam(){
   +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
   +pcard("Balls per dismissal",bpo.us.toFixed(1),bpo.us-bpo.them,false);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
- drawChart([["Batting",[["Runs per innings",U.rpi,O.rpi],["Runs per batter per innings",ri.us,ri.them],["Strike rate",U.sr,O.sr],["Balls faced per innings",tb.balls/tb.inns,L.bat.bpi],["Wickets lost per innings",U.wpi,O.wpi,true],["Balls per dismissal",bpo.us,bpo.them]]],["Bowling",[["Wickets taken",w.wkts,ov*L.bowl.wpo,false,1],["Economy",econ,L.bowl.econ,true,2],["Wides + no-balls per over",w.x/ov,L.bowl.xpo,true,2]]]]);
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
   +pcard("Economy",econ.toFixed(2),econ-L.bowl.econ,true)
   +pcard("Wides + no-balls",w.x,w.x-ov*L.bowl.xpo,true)
@@ -251,10 +262,8 @@ function renderPlayer(){
   +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false)
   +pcard("Balls per dismissal",b.outs?(b.balls/b.outs).toFixed(1):"–",b.outs?b.balls/b.outs-L.bat.bpo:null,false);
  $("bowlh").hidden=!w;
- const cb=[["Runs per innings",b.runs/b.inns,L.bat.rpi],...(sr==null?[]:[["Strike rate",sr,L.bat.sr]]),["Balls faced per innings",b.balls/b.inns,L.bat.bpi],...(avg==null?[]:[["Batting average",avg,L.bat.avg]]),...(b.outs?[["Balls per dismissal",b.balls/b.outs,L.bat.bpo]]:[])];
- if(!w){drawChart([["Batting",cb]]);$("plbowl").innerHTML="";return;}
+ if(!w){$("plbowl").innerHTML="";return;}
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov, x=w.wides+w.nb;
- drawChart([["Batting",cb],["Bowling",[["Wickets taken",w.wkts,ov*L.bowl.wpo,false,1],["Economy",econ,L.bowl.econ,true,2],["Wides + no-balls per over",x/ov,L.bowl.xpo,true,2]]]]);
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
   +pcard("Economy",econ.toFixed(2),econ-L.bowl.econ,true)
   +pcard("Wides + no-balls",x,x-ov*L.bowl.xpo,true)
