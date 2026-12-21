@@ -77,7 +77,7 @@ tbody th{font-weight:600;text-align:left}
 </div>
 </header>
 
-<section class="col" style="gap:14px">
+<section class="col" style="gap:14px" id="h2hsec">
 <div class="col" style="gap:4px"><h2 class="disp" id="h2h-title"></h2><div class="sub" id="h2h-sub"></div></div>
 <div class="grid4" id="cards"></div>
 </section>
@@ -144,6 +144,7 @@ function rank(key,low){const ks=Object.keys(D.teams).sort((a,b)=>low?M[a][key]-M
 function render(){
  const comp=view==="comp", U=M[D.us], O=comp?M.__comp:M[opp];
  const oName=comp?"Competition":short(opp), oColor=comp?"var(--comp)":"var(--opp)", oText=comp?"var(--mute)":"var(--oppT)";
+ $("h2hsec").hidden=comp;
  $("title").textContent=short(D.us)+" vs "+(comp?"the whole competition":short(opp));
  $("h2h-title").textContent=comp?"Us against the competition":"Head to head";
  $("h2h-sub").textContent=comp?"Competition is the other nine teams combined. Rank is out of all ten teams.":short(opp)+" are "+ord(D.ladder[opp])+" on the ladder. "+short(D.us)+" are "+ord(D.ladder[D.us])+".";
@@ -175,8 +176,8 @@ fetch("players.json",{cache:"no-store"}).then(r=>r.json()).then(p=>{PL=p;initPla
 function initPlayer(){
  const wait=setInterval(()=>{ if(!D||!D.league)return; clearInterval(wait);
   $("plsec").hidden=false;
-  $("pl").innerHTML=PL.players.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
-  $("pl").onchange=renderPlayer; renderPlayer(); },100);
+  $("pl").innerHTML=`<option value="team">Whole team</option>`+PL.players.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
+  $("pl").value="team"; $("pl").onchange=renderPlayer; renderPlayer(); },100);
 }
 function pcard(label,value,diff,lowerBetter,unit){
  let d="";
@@ -184,7 +185,24 @@ function pcard(label,value,diff,lowerBetter,unit){
   d=`<span style="font-weight:600;color:${Math.abs(diff)<0.05?"#55534D":good?"#2F5A23":"#A84A0E"}">(${t})</span>`;}
  return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
 }
+function renderTeam(){
+ const U=M[D.us], O=M.__comp, T=D.teams[D.us], L=D.league, P=PL.players.filter(p=>p.bowl);
+ const w={balls:0,runs:0,wkts:0,x:0}; for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
+ const rk=(k,low)=>` <span style="font-size:14px;font-weight:500;color:#55534D">${ord(rank(k,low))} of 10</span>`;
+ $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
+ $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
+ $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
+  +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
+  +pcard("Batting average",U.avg.toFixed(1)+rk("avg"),U.avg-O.avg,false)
+  +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false);
+ const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
+ $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
+  +pcard("Economy",econ.toFixed(2),econ-L.bowl.econ,true)
+  +pcard("Wides + no-balls",w.x,w.x-ov*L.bowl.xpo,true)
+  +pcard("Wides + no-balls per over",(w.x/ov).toFixed(2),w.x/ov-L.bowl.xpo,true);
+}
 function renderPlayer(){
+ if($("pl").value==="team"){renderTeam();return;}
  const p=PL.players[+$("pl").value], L=D.league, b=p.bat, w=p.bowl;
  $("plsub").textContent="Each figure shows the player, then the difference from the league average in brackets.";
  const few=[]; if(b.inns<4)few.push("only "+b.inns+" batting innings"); if(w&&w.balls<36)few.push("under 6 overs bowled");
