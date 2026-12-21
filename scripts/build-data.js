@@ -1,6 +1,7 @@
-// Live season data for the dashboard, built from PlayHQ's public website API.
-// Unofficial: this is the same API the PlayHQ website uses, so it can change without notice.
-// Vercel caches the response (see Cache-Control below), so PlayHQ is hit at most a few times a day.
+// Builds data.json for the dashboard from PlayHQ.
+// Run it in a browser tab that is open on www.playhq.com (it uses the same API the PlayHQ site uses there):
+// paste the file into the console, then `copy(JSON.stringify(await build()))` and save the result as data.json.
+// PlayHQ refuses these requests from servers, so this is not run on Vercel.
 
 const GRADE_ID = "de8b3292"; // U12C Sunday, Eastern Cricket Association, Summer 2026/27
 const US = "Alphington United U12 - Sunday";
@@ -114,14 +115,3 @@ async function build() {
   };
 }
 
-module.exports = async (req, res) => {
-  try {
-    const data = await build();
-    res.setHeader("Cache-Control", "public, s-maxage=21600, stale-while-revalidate=86400");
-    res.status(200).json(data);
-  } catch (e) {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(502).json({ error: String(e.message || e) });
-  }
-};
-module.exports.build = build;

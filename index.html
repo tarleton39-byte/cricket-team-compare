@@ -112,10 +112,7 @@ function metrics(t){const m=t.m,modes={bowled:m.bowled||0,caught:m.caught||0,run
  return {rpi:t.r/t.i,avg:t.r/t.o,sr:100*t.r/t.b,wpi:t.o/t.i,outs:t.o,modes};}
 
 let D, M, view="one", opp;
-// Live data from PlayHQ via /api/data (cached on Vercel); falls back to the saved snapshot.
-fetch("/api/data").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{if(!d.teams||!d.teams[d.us])throw 0;return d;})
- .catch(()=>fetch("data.json").then(r=>r.json()).then(d=>(d.snapshot=true,d)))
- .then(d=>{D=d;init();});
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;init();});
 
 function init(){
  M={};for(const k in D.teams)M[k]=metrics(D.teams[k]);
@@ -123,7 +120,7 @@ function init(){
  const agg={i:0,r:0,b:0,o:0,m:{}};for(const k of others){const t=D.teams[k];agg.i+=t.i;agg.r+=t.r;agg.b+=t.b;agg.o+=t.o;for(const x in t.m)agg.m[x]=(agg.m[x]||0)+t.m[x];}
  M.__comp=metrics(agg);
  $("grade").textContent=D.grade;
- $("src").textContent=(D.snapshot?"Saved snapshot":"Live from PlayHQ")+" · rounds "+D.rounds+" · updated "+D.updated;
+ $("src").textContent="From PlayHQ"+" · rounds "+D.rounds+" · updated "+D.updated;
  $("mine").innerHTML=`<option>${esc(short(D.us))} (${ord(D.ladder[D.us])})</option>`;
  $("opp").innerHTML=others.map(k=>`<option value="${esc(k)}">${esc(short(k))} (${ord(D.ladder[k])})</option>`).join("");
  opp=others[0];
