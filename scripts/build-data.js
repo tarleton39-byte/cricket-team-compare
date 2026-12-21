@@ -11,6 +11,8 @@ const ENDPOINT = "https://api.playhq.com/graphql";
 const ADJUST_PLAYERS = {
   "Alphington United U12 - Sunday|Sebastian M.": { i: 4, r: 13, b: 51, o: 3 }, // 1, 4*, 6, 2
 };
+// Display names PlayHQ gets wrong for our own players (PlayHQ has their full first names).
+const NAME_OVERRIDES = { "Aarav J.": "Rav J.", "Maximilian K.": "Max K." };
 const ADD_PLAYERS = [
   { n: "Lennox", t: "Alphington United U12 - Sunday", i: 1, r: 16, b: 35, o: 0, m: {} }, // 16* off 35, round 8
 ];
@@ -102,7 +104,7 @@ async function build() {
           if (!x.name || !x.id) continue; // hidden or fill-in players count for the team only
           // PlayHQ can give one child several ids (fill-in or permit entries), so batters are matched on team + name.
           const key = team + "|" + x.name;
-          const P = players[key] || (players[key] = { n: x.name, t: team, i: 0, r: 0, b: 0, o: 0, m: {} });
+          const P = players[key] || (players[key] = { n: (team === US && NAME_OVERRIDES[x.name]) || x.name, t: team, i: 0, r: 0, b: 0, o: 0, m: {} });
           P.i++; P.r += x.runs; P.b += x.balls;
           if (x.out) { P.o++; P.m[x.mode] = (P.m[x.mode] || 0) + 1; }
         }
