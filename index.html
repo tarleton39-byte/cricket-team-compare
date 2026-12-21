@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket team compare</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4ED;--ink:#1C1B18;--mute:#55534D;--line:#E2DED2;--hair:#ECE8DC;--card:#FFFFFF;--us:#2B5FA8;--usT:#1D4F91;--opp:#D9731F;--oppT:#A84A0E;--comp:#948F80;--tint:#E9E5D8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:40px clamp(16px,4vw,40px) 56px;display:flex;flex-direction:column;gap:28px}
+.disp{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+h2{margin:0;font-size:20px;font-weight:600}
+.sub{font-size:14px;color:var(--mute)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#E3EEDF;color:#2F5A23}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+nav{display:inline-flex;align-self:flex-start;gap:4px;padding:4px;background:var(--tint);border-radius:10px}
+nav button{min-height:44px;padding:0 16px;border-radius:7px;border:0;background:transparent;color:#3B3A35;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(28,27,24,.12)}
+label{font-size:12px;font-weight:600;color:var(--mute)}
+select{height:44px;min-width:220px;padding:0 12px;border:1px solid #CFCABB;border-radius:8px;background:#fff;color:var(--ink);font:500 15px Inter,system-ui,sans-serif}
+:focus-visible{outline:2px solid var(--us);outline-offset:2px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stat{padding:20px;display:flex;flex-direction:column;gap:14px}
+.stat .lbl{font-size:14px;font-weight:500;color:var(--mute)}
+.stat .nums{display:flex;justify-content:space-between;gap:16px}
+.stat .who{font-size:13px;font-weight:600}
+.stat .big{font-size:36px;font-weight:600;line-height:1.1}
+.stat .note{font-size:13px;color:var(--mute)}
+.panel{padding:28px;display:flex;flex-direction:column;gap:20px}
+.legend{display:flex;flex-wrap:wrap;gap:20px;font-size:14px;font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.split{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.bars{flex:3 1 480px;min-width:0}
+.brow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
+.brow .m{font-size:15px;font-weight:600}
+.bl{display:flex;align-items:center;gap:12px;margin:3px 0}
+.track{flex:1 1 0;min-width:0}
+.fill{height:14px;border-radius:3px}
+.val{width:76px;font-size:14px;font-variant-numeric:tabular-nums}
+.side{flex:1 1 260px;min-width:0;background:var(--bg);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.side .k{font-size:32px;font-weight:600;line-height:1.1}
+.tcard{padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums;min-width:480px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--hair);white-space:nowrap;font-weight:400;text-align:right}
+thead th{padding:8px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid #CFCABB}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+.l{text-align:left}
+tbody th{font-weight:600;text-align:left}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#EFECE2;color:#3B3A35;font-size:12px;font-weight:500}
+.foot{font-size:13px;line-height:1.5;color:var(--mute);max-width:820px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="col">
+<nav role="tablist" aria-label="Comparison view">
+<button role="tab" id="tab-one" aria-selected="true">One opponent</button>
+<button role="tab" id="tab-comp" aria-selected="false">Whole competition</button>
+</nav>
+<div class="row"><span class="eyebrow" id="grade"></span><span class="pill" id="src"></span></div>
+<h1 class="disp" id="title"></h1>
+</div>
+<div class="row" id="pickers">
+<div class="col" style="gap:6px"><label for="mine">Your team</label><select id="mine" disabled></select></div>
+<div class="col" style="gap:6px" id="oppWrap"><label for="opp">Opponent</label><select id="opp"></select></div>
+</div>
+</header>
+
+<section class="col" style="gap:14px">
+<div class="col" style="gap:4px"><h2 class="disp" id="h2h-title"></h2><div class="sub" id="h2h-sub"></div></div>
+<div class="grid4" id="cards"></div>
+</section>
+
+<section class="card panel">
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div class="col" style="gap:4px"><h2 class="disp">How they get out</h2><div class="sub" id="dis-sub"></div></div>
+<div class="legend" id="legend"></div>
+</div>
+<div class="split"><div class="bars" id="bars"></div><div class="side" id="side"></div></div>
+</section>
+
+<section class="col" style="gap:14px">
+<div class="col" style="gap:4px"><h2 class="disp">Batters</h2><div class="sub">Top six by runs this season. Avg is runs per dismissal, SR is runs per 100 balls.</div></div>
+<div class="grid2" id="tables"></div>
+</section>
+
+<div class="foot" id="foot"></div>
+</div>
+
+<script>
+const SHORT={"Alphington United U12 - Sunday":"Alphington United","Ivanhoe Saints U12 White":"Ivanhoe Saints White","Burwood U12 Sunday":"Burwood","Edinburgh U12C Sunday":"Edinburgh","Holy Trinity U12 Mixed Blue":"Holy Trinity Blue","Holy Trinity U12 Mixed White":"Holy Trinity White","RUCC U12 Mixed U12 SUNDAY Burke":"RUCC Burke","Ivanhoe Saints U12 Blue":"Ivanhoe Saints Blue","Bulleen U12 Sunday":"Bulleen","West Ivanhoe United U12 Mixed (Red)":"West Ivanhoe Red"};
+const HOW={bowled:"Bowled",caught:"Caught",runout:"Run out",lbw:"LBW",stumped:"Stumped",hitwicket:"Hit wicket","—":"Not out yet"};
+const METHODS=[["bowled","Bowled"],["caught","Caught"],["runout","Run out"],["other","LBW, stumped, other"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=k=>SHORT[k]||k.replace(/ U12.*$/,"");
+const ord=n=>n+(n%100>=11&&n%100<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+const f1=x=>(x==null||isNaN(x))?"–":x.toFixed(1);
+
+function metrics(t){const m=t.m,modes={bowled:m.bowled||0,caught:m.caught||0,runout:m.runout||0};modes.other=t.o-modes.bowled-modes.caught-modes.runout;
+ return {rpi:t.r/t.i,avg:t.r/t.o,sr:100*t.r/t.b,wpi:t.o/t.i,outs:t.o,modes};}
+
+let D, M, view="one", opp;
+// Live data from PlayHQ via /api/data (cached on Vercel); falls back to the saved snapshot.
+fetch("/api/data").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{if(!d.teams||!d.teams[d.us])throw 0;return d;})
+ .catch(()=>fetch("data.json").then(r=>r.json()).then(d=>(d.snapshot=true,d)))
+ .then(d=>{D=d;init();});
+
+function init(){
+ M={};for(const k in D.teams)M[k]=metrics(D.teams[k]);
+ const others=Object.keys(D.teams).filter(k=>k!==D.us).sort((a,b)=>D.ladder[a]-D.ladder[b]);
+ const agg={i:0,r:0,b:0,o:0,m:{}};for(const k of others){const t=D.teams[k];agg.i+=t.i;agg.r+=t.r;agg.b+=t.b;agg.o+=t.o;for(const x in t.m)agg.m[x]=(agg.m[x]||0)+t.m[x];}
+ M.__comp=metrics(agg);
+ $("grade").textContent=D.grade;
+ $("src").textContent=(D.snapshot?"Saved snapshot":"Live from PlayHQ")+" · rounds "+D.rounds+" · updated "+D.updated;
+ $("mine").innerHTML=`<option>${esc(short(D.us))} (${ord(D.ladder[D.us])})</option>`;
+ $("opp").innerHTML=others.map(k=>`<option value="${esc(k)}">${esc(short(k))} (${ord(D.ladder[k])})</option>`).join("");
+ opp=others[0];
+ $("opp").onchange=e=>{opp=e.target.value;render();};
+ $("tab-one").onclick=()=>{view="one";render();};
+ $("tab-comp").onclick=()=>{view="comp";render();};
+ $("foot").textContent="Source: PlayHQ scorecards, "+D.grade+", rounds "+D.rounds+" (as of "+D.updated+"). Runs are off the bat, so extras aren’t counted. Retired not out counts as not out, which makes some averages look high. Only first name and surname initial are shown.";
+ render();
+}
+
+function rank(key,low){const ks=Object.keys(D.teams).sort((a,b)=>low?M[a][key]-M[b][key]:M[b][key]-M[a][key]);return ks.indexOf(D.us)+1;}
+
+function render(){
+ const comp=view==="comp", U=M[D.us], O=comp?M.__comp:M[opp];
+ const oName=comp?"Competition":short(opp), oColor=comp?"var(--comp)":"var(--opp)", oText=comp?"var(--mute)":"var(--oppT)";
+ $("tab-one").setAttribute("aria-selected",!comp);$("tab-comp").setAttribute("aria-selected",comp);
+ $("oppWrap").hidden=comp;
+ $("title").textContent=short(D.us)+" vs "+(comp?"the whole competition":short(opp));
+ $("h2h-title").textContent=comp?"Us against the competition":"Head to head";
+ $("h2h-sub").textContent=comp?"Competition is the other nine teams combined. Rank is out of all ten teams.":short(opp)+" are "+ord(D.ladder[opp])+" on the ladder. "+short(D.us)+" are "+ord(D.ladder[D.us])+".";
+ const card=(lbl,k,low)=>{const d=+(U[k].toFixed(1))-+(O[k].toFixed(1));let note=Math.abs(d)<0.05?"Level":(d>0?"Alphington +":(comp?"Alphington −":oName+" +"))+Math.abs(d).toFixed(1);
+  if(comp)note+=" · "+ord(rank(k,low))+(low?" fewest":"")+" of 10";
+  return `<div class="card stat"><div class="lbl">${lbl}</div><div class="nums"><div><div class="who" style="color:var(--usT)">Alphington</div><div class="big disp">${f1(U[k])}</div></div><div style="text-align:right"><div class="who" style="color:${oText}">${comp?"Competition":"Opponent"}</div><div class="big disp">${f1(O[k])}</div></div></div><div class="note">${esc(note)}</div></div>`;};
+ $("cards").innerHTML=card("Runs per innings","rpi")+card("Batting average","avg")+card("Strike rate","sr")+card("Wickets lost per innings","wpi",true);
+ $("dis-sub").textContent="Share of wickets lost by method: Alphington "+U.outs+" wickets, "+oName+" "+O.outs;
+ $("legend").innerHTML=`<span><span class="sw" style="background:var(--us)"></span>Alphington</span><span><span class="sw" style="background:${oColor}"></span>${esc(oName)}</span>`;
+ const su={},so={};for(const [m] of METHODS){su[m]=U.modes[m]/U.outs;so[m]=O.modes[m]/O.outs;}
+ const mx=Math.max(...METHODS.map(([m])=>Math.max(su[m],so[m])));
+ $("bars").innerHTML=METHODS.map(([m,l])=>`<div class="brow" role="group" aria-label="${l}: Alphington ${Math.round(100*su[m])}%, ${esc(oName)} ${Math.round(100*so[m])}%"><div class="m">${l}</div><div>
+  <div class="bl"><div class="track"><div class="fill" style="width:${(100*su[m]/mx).toFixed(1)}%;background:var(--us)"></div></div><div class="val"><strong>${Math.round(100*su[m])}%</strong> <span style="color:var(--mute)">${U.modes[m]}</span></div></div>
+  <div class="bl"><div class="track"><div class="fill" style="width:${(100*so[m]/mx).toFixed(1)}%;background:${oColor}"></div></div><div class="val"><strong>${Math.round(100*so[m])}%</strong> <span style="color:var(--mute)">${comp?"":O.modes[m]}</span></div></div></div></div>`).join("");
+ const top=t=>{const m=["bowled","caught","runout"].reduce((a,b)=>t.modes[b]>t.modes[a]?b:a);return [HOW[m],`${t.modes[m]} of ${t.outs} wickets · ${Math.round(100*t.modes[m]/t.outs)}%`];};
+ const [ul,ud]=top(U),[ol,od]=top(O);
+ $("side").innerHTML=`<div class="eyebrow">Most common way out</div><div class="col" style="gap:4px"><div style="font-size:14px;font-weight:600;color:var(--usT)"><span class="sw" style="background:var(--us)"></span>Alphington</div><div class="k disp">${ul}</div><div class="sub">${ud}</div></div><div style="height:1px;background:#DDD8CA"></div><div class="col" style="gap:4px"><div style="font-size:14px;font-weight:600;color:${oText}"><span class="sw" style="background:${oColor}"></span>${esc(oName)}</div><div class="k disp">${ol}</div><div class="sub">${od}</div></div>`;
+ const row=p=>`<tr><th scope="row">${esc(p[0])}</th><td>${p[1]}</td><td style="font-weight:600">${p[2]}</td><td>${f1(p[3])}</td><td>${f1(p[4])}</td><td class="l"><span class="chip">${HOW[p[5]]||p[5]}</span></td></tr>`;
+ const usTable=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--usT)"><span class="sw" style="background:var(--us)"></span>${esc(short(D.us))}</div><div class="scroll"><table><thead><tr><th class="l" style="width:26%">Batter</th><th style="width:10%">Inns</th><th style="width:12%">Runs</th><th style="width:12%">Avg</th><th style="width:12%">SR</th><th class="l" style="width:28%">Usually out</th></tr></thead><tbody>${D.top[D.us].map(row).join("")}</tbody></table></div></div>`;
+ let other;
+ if(comp){other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:#3B3A35"><span class="sw" style="background:var(--comp)"></span>Whole competition</div><div class="scroll"><table style="min-width:540px"><thead><tr><th class="l" style="width:22%">Batter</th><th class="l" style="width:28%">Team</th><th style="width:10%">Runs</th><th style="width:10%">Avg</th><th style="width:10%">SR</th><th class="l" style="width:20%">Usually out</th></tr></thead><tbody>${D.compTop.map(p=>`<tr><th scope="row">${esc(p[0])}</th><td class="l"${p[1]===D.us?' style="font-weight:600;color:var(--usT)"':""}>${esc(short(p[1]))}</td><td style="font-weight:600">${p[3]}</td><td>${f1(p[4])}</td><td>${f1(p[5])}</td><td class="l"><span class="chip">${HOW[p[6]]||p[6]}</span></td></tr>`).join("")}</tbody></table></div></div>`;}
+ else{other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--oppT)"><span class="sw" style="background:var(--opp)"></span>${esc(short(opp))}</div><div class="scroll"><table><thead><tr><th class="l" style="width:26%">Batter</th><th style="width:10%">Inns</th><th style="width:12%">Runs</th><th style="width:12%">Avg</th><th style="width:12%">SR</th><th class="l" style="width:28%">Usually out</th></tr></thead><tbody>${D.top[opp].map(row).join("")}</tbody></table></div></div>`;}
+ $("tables").innerHTML=usTable+other;
+}
+</script>
+</body>
+</html>
