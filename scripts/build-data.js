@@ -85,7 +85,9 @@ async function build() {
       }
       for (const rows of Object.values(innings)) {
         const T = teams[team] || (teams[team] = { i: 0, r: 0, b: 0, o: 0, m: {} });
-        T.i++;
+        // An innings only counts if somebody faced a ball. Cancelled or forfeited games can still list batters
+        // with zero balls, which was inflating innings counts (and so runs and wickets per innings).
+        if (rows.some((x) => x.balls > 0)) T.i++;
         for (const x of rows) {
           T.r += x.runs; T.b += x.balls;
           if (x.out) { T.o++; T.m[x.mode] = (T.m[x.mode] || 0) + 1; }
