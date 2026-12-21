@@ -198,19 +198,19 @@ function gameSeries(){
   const pc=(v,base,low)=>{const d=v-base,p=100*d/base;return {v,base,p,y:p};};
   out.push({g:gi+1,opp:short(o),m:{
    "Runs":pc(us.r,mr),"Strike rate":pc(100*us.r/us.b,sr),"Wickets lost":pc(us.o,mo,true),"Balls per dismissal":us.o?pc(us.b/us.o,bpd):null,
-   "Runs conceded":pc(op.r,mr,true),"Wickets taken":pc(op.o,mo),"Opposition strike rate":pc(100*op.r/op.b,sr,true)}});
+   "Runs conceded":pc(op.r,mr,true),"Wides + no-balls per over":(()=>{const bw=D.weeks.B[r],ub=bw[US],ob=Object.entries(bw).filter(e=>e[0]!==US).map(e=>e[1]);return ub?pc(6*ub.x/ub.b,6*ob.reduce((x,y)=>x+y.x,0)/ob.reduce((x,y)=>x+y.b,0),true):null;})(),"Wickets taken":pc(op.o,mo),"Opposition strike rate":pc(100*op.r/op.b,sr,true)}});
  });
  return out;
 }
-const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Balls per dismissal","#7A4FA0"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"]]};
+const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Balls per dismissal","#7A4FA0"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"],["Wides + no-balls per over","#7A4FA0"]]};
 let metSel="Runs",metLeague=true;
 function setMetLeague(on){metLeague=on;drawMetric();}
-const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Wickets lost":"Wickets we lost batting. Lower is better.","Balls per dismissal":"Balls we faced for each wicket lost. Higher is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better."};
+const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Wickets lost":"Wickets we lost batting. Lower is better.","Balls per dismissal":"Balls we faced for each wicket lost. Higher is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better.","Wides + no-balls per over":"Wides and no-balls we bowled per over. Lower is better."};
 function setMet(k){metSel=k;drawMetric();}
 function drawMetric(){
  const G=gameSeries(),k=metSel,W=940,H=360,L=56,R=16,T=24,B=58,n=G.length,pts=G.map(g=>g.m[k]);
- const vals=pts.filter(Boolean).flatMap(m=>metLeague?[m.v,m.base]:[m.v]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
- const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Runs"||k.indexOf("Wickets")===0)?0:1,f=v=>v.toFixed(dec);
+ const vals=pts.filter(Boolean).flatMap(m=>metLeague?[m.v,m.base]:[m.v]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=1.5?0.25:hi0<=6?1:hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
+ const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Runs"||k==="Wickets lost"||k==="Wickets taken")?0:k.indexOf("per over")>0?2:1,f=v=>v.toFixed(dec);
  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} game by game" style="display:block">`;
  for(let v=lo;v<=hi+1e-9;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2DED2"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v}</text>`;
  G.forEach((g,i)=>{svg+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">Game ${g.g}</text><text x="${X(i)}" y="${H-B+36}" text-anchor="middle" font-size="11" fill="#55534D">${esc(g.opp)}</text>`;});
@@ -226,7 +226,7 @@ function drawMetric(){
 function drawChart(){
  const G=gameSeries(),defs=LINES[chartTab],W=940,H=400,L=56,R=16,T=20,B=58,n=G.length;
  const max=100,clip=v=>Math.max(-max,Math.min(max,v));
- const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v+max)/(2*max)),rawf=(k,v)=>(k==="Runs"||k.indexOf("Wickets")===0)?v.toFixed(1):v.toFixed(1);
+ const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v+max)/(2*max)),rawf=(k,v)=>v.toFixed(k.indexOf("per over")>0?2:1);
  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Game by game comparison with the league average" style="display:block">`;
  for(const v of [-max,-max/2,0,max/2,max])svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?"#948F80":"#E2DED2"}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="5 4"':""}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v>0?"+":v<0?"−":""}${Math.abs(v)}%</text>`;
  svg+=`<text x="${L+4}" y="${Y(0)-6}" font-size="12" fill="#55534D">League average</text><text x="${L}" y="12" font-size="12" fill="#55534D">More than average</text><text x="${L}" y="${H-B-4}" font-size="12" fill="#55534D">Less than average</text>`;

@@ -72,6 +72,7 @@ async function build() {
     .forEach((g) => gl.push({ id: g.id, round: rounds[i].number })));
   const games = await pool(gl, 3, (g) => gql(Q_GAME, { id: g.id }).then((d) => Object.assign(d.discoverGame, { round: g.round })).catch(() => null));
   const weeks = {}; // round -> team -> that team's batting innings {r runs, b balls, o outs}; drives the game-by-game chart
+  const bowls = {}; // round -> team -> balls bowled and wides + no-balls conceded
   const pairs = {}; // round -> team -> opponent
 
   const teams = {}, players = {}, bowlers = {};
@@ -85,6 +86,7 @@ async function build() {
     for (const side of ["home", "away"]) {
       const team = g[side] && g[side].name; if (!team) continue;
       const innings = {};
+      let bowlBalls = 0, bowlExtras = 0;
       for (const pl of g.statistics[side].players || []) {
         const id = pl.player && pl.player.id;
         for (const ps of pl.periodStatistics || []) {
@@ -99,6 +101,11 @@ async function build() {
               B.r += stat.RUNS || 0; B.w += stat.WICKETS || 0; B.x += (stat.WIDES || 0) + (stat.NO_BALLS || 0);
             }
           }
+          if (stat.OVERS > 0) { // our bowling: OVERS is written 4.2 for 4 overs 2 balls
+            const ov0 = Math.trunc(stat.OVERS);
+            bowlBalls += ov0 * 6 + Math.round((stat.OVERS - ov0) * 10);
+            bowlExtras += (stat.WIDES || 0) + (stat.NO_BALLS || 0);
+          }
           if (ps.status === "DID_NOT_BAT" || (!ps.status && !runs && !balls)) continue;
           const period = ps.period && ps.period.value;
           const out = ps.status === "OUT";
@@ -106,6 +113,7 @@ async function build() {
           (innings[period] = innings[period] || []).push({ id, name: pl.player && pl.player.profile ? shortName(pl.player.profile) : null, runs, balls, out, mode });
         }
       }
+      if (bowlBalls > 0) { bowls[g.round] = bowls[g.round] || {}; bowls[g.round][team] = { b: bowlBalls, x: bowlExtras }; }
       const other = g[side === "home" ? "away" : "home"];
       for (const rows of Object.values(innings)) {
         if (rows.some((x) => x.balls > 0)) {
@@ -154,7 +162,7 @@ async function build() {
     grade: `${grade.name} · Eastern Cricket Association · ${grade.season ? grade.season.name : ""}`,
     us: US, ladder, teams, top, league,
     compTop: all.map((P) => { const r = row(P); return [r[0], P.t, ...r.slice(1)]; }),
-    weeks: { games: Object.keys(weeks).map(Number).filter((r) => weeks[r][US]).sort((x, y) => x - y).map((r) => [r, pairs[r][US]]), W: weeks },
+    weeks: { games: Object.keys(weeks).map(Number).filter((r) => weeks[r][US]).sort((x, y) => x - y).map((r) => [r, pairs[r][US]]), W: weeks, B: bowls },
     games: games.filter(Boolean).length,
   };
 }
