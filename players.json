@@ -18,6 +18,14 @@
     "wkts": 2,
     "wides": 5,
     "nb": 6
+   },
+   "out": {
+    "bowled": 5,
+    "caught": 1,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -36,6 +44,14 @@
     "wkts": 0,
     "wides": 3,
     "nb": 13
+   },
+   "out": {
+    "bowled": 5,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -54,6 +70,14 @@
     "wkts": 5,
     "wides": 2,
     "nb": 10
+   },
+   "out": {
+    "bowled": 3,
+    "caught": 2,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -72,6 +96,14 @@
     "wkts": 3,
     "wides": 4,
     "nb": 8
+   },
+   "out": {
+    "bowled": 5,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 1,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -90,6 +122,14 @@
     "wkts": 2,
     "wides": 1,
     "nb": 6
+   },
+   "out": {
+    "bowled": 1,
+    "caught": 2,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -108,6 +148,14 @@
     "wkts": 0,
     "wides": 10,
     "nb": 30
+   },
+   "out": {
+    "bowled": 3,
+    "caught": 2,
+    "lbw": 0,
+    "runout": 3,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -126,6 +174,14 @@
     "wkts": 6,
     "wides": 0,
     "nb": 1
+   },
+   "out": {
+    "bowled": 3,
+    "caught": 1,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 1,
+    "hitwicket": 0
    }
   },
   {
@@ -144,6 +200,14 @@
     "wkts": 3,
     "wides": 1,
     "nb": 11
+   },
+   "out": {
+    "bowled": 3,
+    "caught": 2,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -162,6 +226,14 @@
     "wkts": 0,
     "wides": 0,
     "nb": 0
+   },
+   "out": {
+    "bowled": 0,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -180,6 +252,14 @@
     "wkts": 0,
     "wides": 2,
     "nb": 12
+   },
+   "out": {
+    "bowled": 5,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 2,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -198,6 +278,14 @@
     "wkts": 2,
     "wides": 1,
     "nb": 7
+   },
+   "out": {
+    "bowled": 2,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 1,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -216,6 +304,14 @@
     "wkts": 3,
     "wides": 0,
     "nb": 3
+   },
+   "out": {
+    "bowled": 1,
+    "caught": 1,
+    "lbw": 0,
+    "runout": 1,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -234,6 +330,14 @@
     "wkts": 4,
     "wides": 0,
     "nb": 2
+   },
+   "out": {
+    "bowled": 0,
+    "caught": 1,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -252,6 +356,14 @@
     "wkts": 1,
     "wides": 1,
     "nb": 3
+   },
+   "out": {
+    "bowled": 1,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   },
   {
@@ -270,6 +382,14 @@
     "wkts": 2,
     "wides": 2,
     "nb": 0
+   },
+   "out": {
+    "bowled": 1,
+    "caught": 0,
+    "lbw": 0,
+    "runout": 0,
+    "stumped": 0,
+    "hitwicket": 0
    }
   }
  ]
