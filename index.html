@@ -145,7 +145,6 @@ function rank(key,low){const ks=Object.keys(D.teams).sort((a,b)=>low?M[a][key]-M
 function render(){
  const comp=view==="comp", U=M[D.us], O=comp?M.__comp:M[opp];
  const oName=comp?"Competition":short(opp), oColor=comp?"var(--comp)":"var(--opp)", oText=comp?"var(--mute)":"var(--oppT)";
- $("h2hsec").hidden=comp;
  $("title").textContent=short(D.us)+" vs "+(comp?"the whole competition":short(opp));
  $("h2h-title").textContent=comp?"Us against the competition":"Head to head";
  $("h2h-sub").textContent=comp?"Competition is the other nine teams combined. Rank is out of all ten teams.":short(opp)+" are "+ord(D.ladder[opp])+" on the ladder. "+short(D.us)+" are "+ord(D.ladder[D.us])+".";
