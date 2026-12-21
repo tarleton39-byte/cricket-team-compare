@@ -189,12 +189,14 @@ function renderTeam(){
  const U=M[D.us], O=M.__comp, T=D.teams[D.us], L=D.league, P=PL.players.filter(p=>p.bowl);
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, ok=r=>r[4]!=null&&r[2]>=4;
  const ba={us:mean(D.compTop.filter(r=>r[1]===D.us&&ok(r)).map(r=>r[4])),them:mean(D.compTop.filter(r=>r[1]!==D.us&&ok(r)).map(r=>r[4]))};
+ const ri={us:mean(D.compTop.filter(r=>r[1]===D.us&&r[2]>=4).map(r=>r[3]/r[2])),them:mean(D.compTop.filter(r=>r[1]!==D.us&&r[2]>=4).map(r=>r[3]/r[2]))};
  const w={balls:0,runs:0,wkts:0,x:0}; for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
  const rk=(k,low)=>` <span style="font-size:14px;font-weight:500;color:#55534D">${ord(rank(k,low))} of 10</span>`;
  $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
- $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Indv. batting average is the mean of each batter's own average (runs per dismissal, 4+ innings): ours against every other batter in the league. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Indv. batting average is the mean of each batter's own average (runs per dismissal, 4+ innings): ours against every other batter in the league. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
  $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
   +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
+  +pcard("Runs per batter per innings",ri.us.toFixed(1),ri.us-ri.them,false)
   +pcard("Indv. batting average",ba.us.toFixed(1),ba.us-ba.them,false)
   +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
