@@ -49,6 +49,10 @@ select{height:44px;min-width:220px;padding:0 12px;border:1px solid #CFCABB;borde
 .side .k{font-size:32px;font-weight:600;line-height:1.1}
 .tcard{padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .scroll{overflow-x:auto}
+.lb{max-height:520px;overflow:auto}
+.lb thead th{position:sticky;top:0;background:var(--card);z-index:1}
+tr.us td,tr.us th{background:#E4ECF7}
+tr.us th,tr.us td:first-child{color:var(--usT);font-weight:600}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums;min-width:480px}
 th,td{padding:11px 10px;border-bottom:1px solid var(--hair);white-space:nowrap;font-weight:400;text-align:right}
 thead th{padding:8px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid #CFCABB}
@@ -87,7 +91,7 @@ tbody th{font-weight:600;text-align:left}
 </section>
 
 <section class="col" style="gap:14px">
-<div class="col" style="gap:4px"><h2 class="disp">Batters</h2><div class="sub">Every batter by runs this season (the whole-competition view shows the top six). Runs/inn is runs per innings, Avg is runs per dismissal and SR is runs per 100 balls.</div></div>
+<div class="col" style="gap:4px"><h2 class="disp">Batters</h2><div class="sub">Every batter by runs this season. In the whole-competition view the full league list scrolls, and our players are highlighted. Runs/inn is runs per innings, Avg is runs per dismissal and SR is runs per 100 balls.</div></div>
 <div class="grid2" id="tables"></div>
 </section>
 
@@ -160,7 +164,7 @@ function render(){
  const row=p=>`<tr><th scope="row">${esc(p[0])}</th><td>${p[1]}</td><td style="font-weight:600">${p[2]}</td><td>${p[1]?(p[2]/p[1]).toFixed(1):"–"}</td><td>${f1(p[3])}</td><td>${f1(p[4])}</td><td class="l"><span class="chip">${HOW[p[5]]||p[5]}</span></td></tr>`;
  const usTable=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--usT)"><span class="sw" style="background:var(--us)"></span>${esc(short(D.us))}</div><div class="scroll"><table><thead><tr><th class="l" style="width:26%">Batter</th><th style="width:10%">Inns</th><th style="width:10%">Runs</th><th style="width:10%">Runs/inn</th><th style="width:10%">Avg</th><th style="width:10%">SR</th><th class="l" style="width:28%">Usually out</th></tr></thead><tbody>${D.top[D.us].map(row).join("")}</tbody></table></div></div>`;
  let other;
- if(comp){other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:#3B3A35"><span class="sw" style="background:var(--comp)"></span>Whole competition</div><div class="scroll"><table style="min-width:540px"><thead><tr><th class="l" style="width:22%">Batter</th><th class="l" style="width:28%">Team</th><th style="width:9%">Runs</th><th style="width:9%">Runs/inn</th><th style="width:9%">Avg</th><th style="width:9%">SR</th><th class="l" style="width:20%">Usually out</th></tr></thead><tbody>${D.compTop.map(p=>`<tr><th scope="row">${esc(p[0])}</th><td class="l"${p[1]===D.us?' style="font-weight:600;color:var(--usT)"':""}>${esc(short(p[1]))}</td><td style="font-weight:600">${p[3]}</td><td>${p[2]?(p[3]/p[2]).toFixed(1):"–"}</td><td>${f1(p[4])}</td><td>${f1(p[5])}</td><td class="l"><span class="chip">${HOW[p[6]]||p[6]}</span></td></tr>`).join("")}</tbody></table></div></div>`;}
+ if(comp){other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:#3B3A35"><span class="sw" style="background:var(--comp)"></span>Whole competition</div><div class="scroll lb"><table style="min-width:540px"><thead><tr><th class="l" style="width:22%">Batter</th><th class="l" style="width:28%">Team</th><th style="width:9%">Runs</th><th style="width:9%">Runs/inn</th><th style="width:9%">Avg</th><th style="width:9%">SR</th><th class="l" style="width:20%">Usually out</th></tr></thead><tbody>${D.compTop.map(p=>`<tr${p[1]===D.us?' class="us"':""}><th scope="row">${esc(p[0])}</th><td class="l">${esc(short(p[1]))}</td><td style="font-weight:600">${p[3]}</td><td>${p[2]?(p[3]/p[2]).toFixed(1):"–"}</td><td>${f1(p[4])}</td><td>${f1(p[5])}</td><td class="l"><span class="chip">${HOW[p[6]]||p[6]}</span></td></tr>`).join("")}</tbody></table></div></div>`;}
  else{other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--oppT)"><span class="sw" style="background:var(--opp)"></span>${esc(short(opp))}</div><div class="scroll"><table><thead><tr><th class="l" style="width:26%">Batter</th><th style="width:10%">Inns</th><th style="width:10%">Runs</th><th style="width:10%">Runs/inn</th><th style="width:10%">Avg</th><th style="width:10%">SR</th><th class="l" style="width:28%">Usually out</th></tr></thead><tbody>${D.top[opp].map(row).join("")}</tbody></table></div></div>`;}
  $("tables").innerHTML=usTable+other;
 }
