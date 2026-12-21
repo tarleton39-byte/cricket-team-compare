@@ -143,7 +143,7 @@ async function build() {
     rounds: current > 1 ? `1–${current}` : String(current),
     grade: `${grade.name} · Eastern Cricket Association · ${grade.season ? grade.season.name : ""}`,
     us: US, ladder, teams, top, league,
-    compTop: all.slice(0, 6).map((P) => { const r = row(P); return [r[0], P.t, ...r.slice(1)]; }),
+    compTop: all.map((P) => { const r = row(P); return [r[0], P.t, ...r.slice(1)]; }),
     games: games.filter(Boolean).length,
   };
 }
