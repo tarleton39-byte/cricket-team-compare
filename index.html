@@ -253,11 +253,11 @@ function renderTeam(){
  const w={balls:0,runs:0,wkts:0,x:0}; for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
  const rk=(k,low)=>` <span style="font-size:14px;font-weight:500;color:#55534D">${ord(rank(k,low))} of 10</span>`;
  $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
- $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Bowling is compared with the league average bowler. How we get out: each figure is our count of that dismissal, with the difference from what the other nine teams would have lost over the same number of innings. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Balls faced is the average number of balls a batter faces per innings. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Bowling is compared with the league average bowler. How we get out: each figure is our count of that dismissal, with the difference from what the other nine teams would have lost over the same number of innings. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
  $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
   +pcard("Runs per batter per innings",ri.us.toFixed(1),ri.us-ri.them,false)
   +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false)
-  +pcard("Balls faced per innings (per batter)",(tb.balls/tb.inns).toFixed(1),tb.balls/tb.inns-L.bat.bpi,false)
+  +pcard("Balls faced",(tb.balls/tb.inns).toFixed(1),tb.balls/tb.inns-L.bat.bpi,false)
   +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
@@ -273,13 +273,13 @@ function renderPlayer(){
  const p=PL.players[+$("pl").value], L=D.league, b=p.bat, w=p.bowl;
  $("plsub").textContent="Each figure shows the player, then the difference from the league average in brackets.";
  const few=[]; if(b.inns<4)few.push("only "+b.inns+" batting innings"); if(w&&w.balls<36)few.push("under 6 overs bowled");
- $("plnote").textContent=(few.length?"Small sample ("+few.join(", ")+"), so treat the differences with care. ":"")+"League average = every batter with 4+ innings ("+L.bat.n+" batters) and every bowler with 6+ overs ("+L.bowl.n+" bowlers). Runs (+x) is runs minus what an average batter makes in the same number of innings; wickets and wides and no-balls work the same way per over. Balls faced per innings is also against the league average batter (4+ innings). Lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent=(few.length?"Small sample ("+few.join(", ")+"), so treat the differences with care. ":"")+"League average = every batter with 4+ innings ("+L.bat.n+" batters) and every bowler with 6+ overs ("+L.bowl.n+" bowlers). Balls faced is the average per innings. Runs (+x) is runs minus what an average batter makes in the same number of innings; wickets and wides and no-balls work the same way per over. Balls faced per innings is also against the league average batter (4+ innings). Lower economy and fewer wides and no-balls are better.";
  const avg=b.outs?b.runs/b.outs:null, sr=b.balls?100*b.runs/b.balls:null;
  $("pldis").innerHTML="";
  $("plbat").innerHTML=pcard("Runs ("+b.inns+" innings)",b.runs,b.runs-b.inns*L.bat.rpi,false,0)
   +pcard("Runs per innings",(b.runs/b.inns).toFixed(1),b.runs/b.inns-L.bat.rpi,false)
   +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false)
-  +pcard("Balls faced per innings",(b.balls/b.inns).toFixed(1),b.balls/b.inns-L.bat.bpi,false)
+  +pcard("Balls faced",(b.balls/b.inns).toFixed(1),b.balls/b.inns-L.bat.bpi,false)
   +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false);
  $("bowlh").hidden=!w;
  if(!w){$("plbowl").innerHTML="";return;}
