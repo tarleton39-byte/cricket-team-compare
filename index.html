@@ -87,6 +87,8 @@ tbody th{font-weight:600;text-align:left}
 <div class="col" style="gap:4px"><h2 class="disp">How we compare with the league</h2><div class="sub">Game by game, how each measure compared with the league average in the same round.</div></div>
 </div>
 <div id="plchart"></div>
+<div class="col" style="gap:4px;margin-top:10px"><h3 class="disp" style="font-size:20px;margin:0">One measure, game by game</h3><div class="sub">Pick a measure to see our figure in each game next to the league average.</div></div>
+<div id="metchart"></div>
 </section>
 
 <section class="col" style="gap:14px">
@@ -174,7 +176,7 @@ function isSub(n){return /^\(sub\)/.test(n);}
 function subsLast(a,k){k=k||(x=>x[0]);return a.map((x,i)=>[x,i]).sort((p,q)=>(isSub(k(p[0]))-isSub(k(q[0])))||p[1]-q[1]).map(p=>p[0]);}
 function initPlayer(){
  const wait=setInterval(()=>{ if(!D||!D.league)return; clearInterval(wait);
-  PL.players=subsLast(PL.players,p=>p.n); render(); drawChart();
+  PL.players=subsLast(PL.players,p=>p.n); render(); drawChart(); drawMetric();
   $("plsec").hidden=false;
   $("pl").innerHTML=`<option value="team">Whole team</option>`+PL.players.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
   $("pl").value="team"; $("pl").onchange=renderPlayer; renderPlayer(); },100);
@@ -185,8 +187,7 @@ function pcard(label,value,diff,lowerBetter,unit){
   d=`<span style="font-weight:600;color:${Math.abs(diff)<0.05?"#55534D":good?"#2F5A23":"#A84A0E"}">(${t})</span>`;}
  return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
 }
-let chartTab="Batting",chartMode="league";
-function setMode(m){chartMode=m;drawChart();}const HIDE={};
+let chartTab="Batting";const HIDE={};
 function setLine(k,on){HIDE[k]=!on;drawChart();}
 function setTab(t){chartTab=t;drawChart();}
 function gameSeries(){
@@ -201,40 +202,45 @@ function gameSeries(){
  });
  return out;
 }
-function ownSeries(){
- const US=D.us,Wk=D.weeks.W,rows=D.weeks.games.map(([r,o])=>({us:Wk[r][US],op:Wk[r][o],opp:short(o)})),N=3;
- const sum=(a,k)=>a.reduce((x,y)=>x+y[k],0),rate=(a,k)=>100*sum(a,k)/sum(a,"b"),per=(a)=>sum(a,"o")?sum(a,"b")/sum(a,"o"):null;
- const F={"Runs":(a)=>sum(a,"r")/a.length,"Strike rate":(a)=>rate(a,"r"),"Wickets lost":(a)=>sum(a,"o")/a.length,"Balls per dismissal":per};
- const side={"Runs":"us","Strike rate":"us","Wickets lost":"us","Balls per dismissal":"us","Runs conceded":"op","Wickets taken":"op","Opposition strike rate":"op"};
- const fn={"Runs conceded":F["Runs"],"Wickets taken":F["Wickets lost"],"Opposition strike rate":F["Strike rate"]};
- return rows.map((row,i)=>{const m={};
-  for(const k of Object.keys(side)){const f=F[k]||fn[k],sd=side[k],all=rows.map(x=>x[sd]),win=all.slice(Math.max(0,i-N+1),i+1),v=f(win),base=f(all);
-   m[k]=(v==null||!base)?null:{v,base,p:100*(v-base)/base,y:100*(v-base)/base};}
-  return {g:i+1,opp:row.opp,m};});
-}
 const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Balls per dismissal","#7A4FA0"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"]]};
+let metSel="Runs";
+const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Wickets lost":"Wickets we lost batting. Lower is better.","Balls per dismissal":"Balls we faced for each wicket lost. Higher is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better."};
+function setMet(k){metSel=k;drawMetric();}
+function drawMetric(){
+ const G=gameSeries(),k=metSel,W=940,H=360,L=56,R=16,T=24,B=58,n=G.length,pts=G.map(g=>g.m[k]);
+ const vals=pts.filter(Boolean).flatMap(m=>[m.v,m.base]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
+ const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Runs"||k.indexOf("Wickets")===0)?0:1,f=v=>v.toFixed(dec);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} game by game" style="display:block">`;
+ for(let v=lo;v<=hi+1e-9;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2DED2"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v}</text>`;
+ G.forEach((g,i)=>{svg+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">Game ${g.g}</text><text x="${X(i)}" y="${H-B+36}" text-anchor="middle" font-size="11" fill="#55534D">${esc(g.opp)}</text>`;});
+ const line=(key,col,dash,label)=>{const p=G.map((g,i)=>g.m[k]?[X(i),Y(g.m[k][key]),g.m[k][key],g]:null).filter(Boolean);
+  svg+=`<polyline fill="none" stroke="${col}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':""} stroke-linejoin="round" points="${p.map(q=>q[0]+","+q[1]).join(" ")}"/>`;
+  p.forEach(q=>{svg+=`<circle cx="${q[0]}" cy="${q[1]}" r="${dash?4:5.5}" fill="${col}" stroke="#fff" stroke-width="1.5"><title>Game ${q[3].g} vs ${esc(q[3].opp)}: ${label} ${f(q[2])}</title></circle>`;if(!dash)svg+=`<text x="${q[0]}" y="${q[1]-12}" text-anchor="middle" font-size="13" font-weight="600" fill="${col}">${f(q[2])}</text>`;});};
+ line("base","#948F80",true,"league average");line("v","#2B5FA8",false,"Alphington");
+ svg+="</svg>";
+ const sel=`<select id="metsel" onchange="setMet(this.value)" style="font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid #DDD8CA;background:#fff">${Object.keys(METNOTE).map(m=>`<option${m===k?" selected":""}>${m}</option>`).join("")}</select>`;
+ const leg=`<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;height:4px;border-radius:2px;background:#2B5FA8"></span>Alphington</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;border-top:3px dashed #948F80"></span>League average that round</span>`;
+ $("metchart").innerHTML=`<div class="card" style="padding:16px 12px 8px"><div style="display:flex;gap:12px;padding:0 8px 8px;flex-wrap:wrap;align-items:center"><label for="metsel" style="font-size:14px;font-weight:600">Measure</label>${sel}<span class="sub">${METNOTE[k]}</span></div><div style="display:flex;gap:18px;flex-wrap:wrap;padding:0 8px 8px">${leg}</div>${svg}<div class="sub" style="font-size:13px;padding:4px 8px 8px">Raw figures, game by game. The league average is the average of all other teams' innings in the same round. Batting measures use our innings and bowling measures use the opposition's innings. Hover a point for the figure.</div></div>`;
+}
 function drawChart(){
- const G=chartMode==="own"?ownSeries():gameSeries(),defs=LINES[chartTab],W=940,H=400,L=56,R=16,T=20,B=58,n=G.length;
+ const G=gameSeries(),defs=LINES[chartTab],W=940,H=400,L=56,R=16,T=20,B=58,n=G.length;
  const max=100,clip=v=>Math.max(-max,Math.min(max,v));
  const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v+max)/(2*max)),rawf=(k,v)=>(k==="Runs"||k.indexOf("Wickets")===0)?v.toFixed(1):v.toFixed(1);
  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Game by game comparison with the league average" style="display:block">`;
  for(const v of [-max,-max/2,0,max/2,max])svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?"#948F80":"#E2DED2"}" stroke-width="${v===0?1.5:1}" ${v===0?'stroke-dasharray="5 4"':""}/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v>0?"+":v<0?"−":""}${Math.abs(v)}%</text>`;
- svg+=`<text x="${L+4}" y="${Y(0)-6}" font-size="12" fill="#55534D">${chartMode==="own"?"Our season average":"League average"}</text><text x="${L}" y="12" font-size="12" fill="#55534D">${chartMode==="own"?"Above our season average":"More than average"}</text><text x="${L}" y="${H-B-4}" font-size="12" fill="#55534D">${chartMode==="own"?"Below our season average":"Less than average"}</text>`;
+ svg+=`<text x="${L+4}" y="${Y(0)-6}" font-size="12" fill="#55534D">League average</text><text x="${L}" y="12" font-size="12" fill="#55534D">More than average</text><text x="${L}" y="${H-B-4}" font-size="12" fill="#55534D">Less than average</text>`;
  G.forEach((g,i)=>{svg+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">Game ${g.g}</text><text x="${X(i)}" y="${H-B+36}" text-anchor="middle" font-size="11" fill="#55534D">${esc(g.opp)}</text>`;});
  for(const [k,col] of defs){
   if(HIDE[k])continue;
   const pts=G.map((g,i)=>g.m[k]?[X(i),Y(clip(g.m[k].y)),g]:null);
   const seg=pts.filter(Boolean);
   if(seg.length>1)svg+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${seg.map(p=>p[0]+","+p[1]).join(" ")}"/>`;
-  seg.forEach(p=>{const m=p[2].m[k];svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>Game ${p[2].g} vs ${esc(p[2].opp)}: ${k} ${rawf(k,m.v)} ${chartMode==="own"?"(3-game moving average) against our season average of ":"against a league average of "}${rawf(k,m.base)} (${m.p>=0?"+":"−"}${Math.abs(m.p).toFixed(0)}%)</title></circle>`;});
+  seg.forEach(p=>{const m=p[2].m[k];svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>Game ${p[2].g} vs ${esc(p[2].opp)}: ${k} ${rawf(k,m.v)} against a league average of ${rawf(k,m.base)} (${m.p>=0?"+":"−"}${Math.abs(m.p).toFixed(0)}%)</title></circle>`;});
  }
  svg+="</svg>";
  const tabs=Object.keys(LINES).map(t=>`<button onclick="setTab('${t}')" style="font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid ${t===chartTab?"#1D4F91":"#DDD8CA"};background:${t===chartTab?"#E4ECF7":"#fff"};color:${t===chartTab?"#1D4F91":"#55534D"};cursor:pointer">${t}</button>`).join(" ");
- const btn=(on,label,call)=>`<button onclick="${call}" style="font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid ${on?"#1D4F91":"#DDD8CA"};background:${on?"#E4ECF7":"#fff"};color:${on?"#1D4F91":"#55534D"};cursor:pointer">${label}</button>`;
- const modes=btn(chartMode==="league","Against the league","setMode('league')")+" "+btn(chartMode==="own","Our own moving average","setMode('own')");
  const leg=defs.map(([k,col])=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" ${HIDE[k]?"":"checked"} onchange="setLine('${k}',this.checked)" style="accent-color:${col};width:16px;height:16px;margin:0"><span style="width:14px;height:4px;border-radius:2px;background:${col}"></span>${k}</label>`).join("");
- const note=chartMode==="own"?"Each point is our 3-game moving average (that game and the two before it, or fewer at the start) against our own season average for the same measure. Above the line means more of it than our usual, so for wickets lost, runs conceded and opposition strike rate, higher is worse. Points beyond 100% are pinned to the edge. Hover a point for the raw figures. Batting uses our innings and bowling uses the opposition's innings.":"Each point is one game: our figure against the average of all other teams' innings in the same round, as a percentage. Above the line means more than the league average and below means less, so for wickets lost, runs conceded and opposition strike rate, higher is worse. Points beyond 100% are pinned to the edge. Hover a point for the raw figures. Batting uses our innings and bowling uses the opposition's innings.";
- $("plchart").innerHTML=`<div class="card" style="padding:16px 12px 8px"><div style="display:flex;gap:8px;padding:0 8px 8px;flex-wrap:wrap;align-items:center">${tabs}<span style="flex:1"></span>${modes}</div><div style="display:flex;gap:18px;flex-wrap:wrap;padding:0 8px 8px">${leg}</div>${svg}<div class="sub" style="font-size:13px;padding:4px 8px 8px">${note}</div></div>`;
+ $("plchart").innerHTML=`<div class="card" style="padding:16px 12px 8px"><div style="display:flex;gap:8px;padding:0 8px 8px;flex-wrap:wrap;align-items:center">${tabs}</div><div style="display:flex;gap:18px;flex-wrap:wrap;padding:0 8px 8px">${leg}</div>${svg}<div class="sub" style="font-size:13px;padding:4px 8px 8px">Each point is one game: our figure against the average of all other teams' innings in the same round, as a percentage. Above the line means more than the league average and below means less, so for wickets lost, runs conceded and opposition strike rate, higher is worse. Points beyond 100% are pinned to the edge. Hover a point for the raw figures. Batting uses our innings and bowling uses the opposition's innings.</div></div>`;
 }
 function renderTeam(){
  $("bowlh").hidden=false;
