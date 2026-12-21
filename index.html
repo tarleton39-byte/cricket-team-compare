@@ -195,17 +195,18 @@ function gameSeries(){
  D.weeks.games.forEach(([r,o],gi)=>{
   const R=Wk[r],us=R[US],op=R[o],oth=Object.entries(R).filter(e=>e[0]!==US).map(e=>e[1]);
   const mr=mean(oth.map(x=>x.r)),mo=mean(oth.map(x=>x.o)),sr=100*oth.reduce((x,y)=>x+y.r,0)/oth.reduce((x,y)=>x+y.b,0);
+  const othRn=oth.reduce((x,y)=>x+y.r,0)/oth.reduce((x,y)=>x+y.n,0),othBn=oth.reduce((x,y)=>x+y.b,0)/oth.reduce((x,y)=>x+y.n,0);
   const pc=(v,base,low)=>{const d=v-base,p=100*d/base;return {v,base,p,y:p};};
   out.push({g:gi+1,opp:short(o),m:{
-   "Runs":pc(us.r,mr),"Strike rate":pc(100*us.r/us.b,sr),"Wickets lost":pc(us.o,mo,true),
+   "Runs":pc(us.r,mr),"Runs per batter":pc(us.r/us.n,othRn),"Balls faced":pc(us.b/us.n,othBn),"Strike rate":pc(100*us.r/us.b,sr),"Wickets lost":pc(us.o,mo,true),
    "Runs conceded":pc(op.r,mr,true),"Wides + no-balls per over":(()=>{const bw=D.weeks.B[r],ub=bw[US],ob=Object.entries(bw).filter(e=>e[0]!==US).map(e=>e[1]);return ub?pc(6*ub.x/ub.b,6*ob.reduce((x,y)=>x+y.x,0)/ob.reduce((x,y)=>x+y.b,0),true):null;})(),"Wickets taken":pc(op.o,mo),"Opposition strike rate":pc(100*op.r/op.b,sr,true)}});
  });
  return out;
 }
-const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"],["Wides + no-balls per over","#7A4FA0"]]};
+const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Runs per batter","#B8860B"],["Balls faced","#00838F"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"],["Wides + no-balls per over","#7A4FA0"]]};
 let metSel="Runs",metLeague=true;
 function setMetLeague(on){metLeague=on;drawMetric();}
-const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Wickets lost":"Wickets we lost batting. Lower is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better.","Wides + no-balls per over":"Wides and no-balls we bowled per over. Lower is better."};
+const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Runs per batter":"Average runs per batter in each game (our runs divided by the batters who went in).","Balls faced":"Average balls faced per batter in each game.","Wickets lost":"Wickets we lost batting. Lower is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better.","Wides + no-balls per over":"Wides and no-balls we bowled per over. Lower is better."};
 function setMet(k){metSel=k;drawMetric();}
 function drawMetric(){
  const G=gameSeries(),k=metSel,W=940,H=360,L=56,R=16,T=24,B=58,n=G.length,pts=G.map(g=>g.m[k]);

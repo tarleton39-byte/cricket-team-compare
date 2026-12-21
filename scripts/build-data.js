@@ -118,7 +118,7 @@ async function build() {
       for (const rows of Object.values(innings)) {
         if (rows.some((x) => x.balls > 0)) {
           weeks[g.round] = weeks[g.round] || {}; pairs[g.round] = pairs[g.round] || {};
-          weeks[g.round][team] = { r: rows.reduce((a, x) => a + x.runs, 0), b: rows.reduce((a, x) => a + x.balls, 0), o: rows.filter((x) => x.out).length };
+          weeks[g.round][team] = { r: rows.reduce((a, x) => a + x.runs, 0), b: rows.reduce((a, x) => a + x.balls, 0), o: rows.filter((x) => x.out).length, n: rows.length };
           pairs[g.round][team] = other && other.name;
         }
         const T = teams[team] || (teams[team] = { i: 0, r: 0, b: 0, o: 0, m: {} });
