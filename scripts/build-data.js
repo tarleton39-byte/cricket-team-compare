@@ -6,6 +6,9 @@
 const GRADE_ID = "de8b3292"; // U12C Sunday, Eastern Cricket Association, Summer 2026/27
 const US = "Alphington United U12 - Sunday";
 const ENDPOINT = "https://api.playhq.com/graphql";
+// PlayHQ credits some runs to the wrong player (e.g. a fill-in's 16* in round 8 shows against Sebastian M.).
+// Players listed here are left out of the batter tables; their runs still count for the team.
+const HIDE_PLAYERS = new Set(["Alphington United U12 - Sunday|Sebastian M."]);
 
 async function gql(query, variables) {
   const r = await fetch(ENDPOINT, {
@@ -91,7 +94,7 @@ async function build() {
         for (const x of rows) {
           T.r += x.runs; T.b += x.balls;
           if (x.out) { T.o++; T.m[x.mode] = (T.m[x.mode] || 0) + 1; }
-          if (!x.name || !x.id) continue; // hidden or fill-in players count for the team only
+          if (!x.name || !x.id || HIDE_PLAYERS.has(team + "|" + x.name)) continue; // hidden or fill-in players count for the team only
           const key = team + "|" + x.id;
           const P = players[key] || (players[key] = { n: x.name, t: team, i: 0, r: 0, b: 0, o: 0, m: {} });
           P.i++; P.r += x.runs; P.b += x.balls;
