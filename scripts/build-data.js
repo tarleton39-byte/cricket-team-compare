@@ -133,7 +133,7 @@ async function build() {
   const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
   const bowl = Object.values(bowlers).filter((p) => p.balls >= 36);
   const league = {
-    bat: { n: bat.length, rpi: +(sum(bat, "r") / sum(bat, "i")).toFixed(2), avg: +(sum(bat, "r") / sum(bat, "o")).toFixed(2), sr: +(100 * sum(bat, "r") / sum(bat, "b")).toFixed(1) },
+    bat: { n: bat.length, rpi: +(sum(bat, "r") / sum(bat, "i")).toFixed(2), avg: +(sum(bat, "r") / sum(bat, "o")).toFixed(2), sr: +(100 * sum(bat, "r") / sum(bat, "b")).toFixed(1), bpi: +(sum(bat, "b") / sum(bat, "i")).toFixed(1), bpo: +(sum(bat, "b") / sum(bat, "o")).toFixed(1) },
     bowl: { n: bowl.length, econ: +(6 * sum(bowl, "r") / sum(bowl, "balls")).toFixed(2), wpo: +(6 * sum(bowl, "w") / sum(bowl, "balls")).toFixed(3), xpo: +(6 * sum(bowl, "x") / sum(bowl, "balls")).toFixed(3) },
   };
   const standings = (grade.ladder && grade.ladder[0] && grade.ladder[0].standings) || [];

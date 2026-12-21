@@ -192,13 +192,18 @@ function renderTeam(){
  const U=M[D.us], O=M.__comp, T=D.teams[D.us], L=D.league, P=PL.players.filter(p=>p.bowl);
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, ok=r=>r[4]!=null&&r[2]>=4;
  const ri={us:mean(D.compTop.filter(r=>r[1]===D.us&&r[2]>=4).map(r=>r[3]/r[2])),them:mean(D.compTop.filter(r=>r[1]!==D.us&&r[2]>=4).map(r=>r[3]/r[2]))};
+ const tb=PL.players.reduce((z,p)=>({inns:z.inns+p.bat.inns,balls:z.balls+p.bat.balls}),{inns:0,balls:0});
+ const oth=Object.entries(D.teams).filter(e=>e[0]!==D.us).map(e=>e[1]);
+ const bpo={us:T.b/T.o,them:oth.reduce((x,v)=>x+v.b,0)/oth.reduce((x,v)=>x+v.o,0)};
  const w={balls:0,runs:0,wkts:0,x:0}; for(const p of P){w.balls+=p.bowl.balls;w.runs+=p.bowl.runs;w.wkts+=p.bowl.wkts;w.x+=p.bowl.wides+p.bowl.nb;}
  const rk=(k,low)=>` <span style="font-size:14px;font-weight:500;color:#55534D">${ord(rank(k,low))} of 10</span>`;
  $("plsub").textContent="Whole team across "+T.i+" innings. Each figure shows the team, then the difference from the rest of the league in brackets.";
- $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Bowling is compared with the league average bowler. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent="Batting is compared with the other nine teams combined, and the rank is out of all ten teams. Runs per batter per innings is each batter's runs divided by their innings (4+ innings), averaged across batters, ours against every other batter in the league: the number to aim for at the start of a game. Bowling is compared with the league average bowler. Balls per dismissal is compared with the other nine teams combined. Lower wickets lost, lower economy and fewer wides and no-balls are better.";
  $("plbat").innerHTML=pcard("Runs per innings",U.rpi.toFixed(1)+rk("rpi"),U.rpi-O.rpi,false)
   +pcard("Wickets lost per innings",U.wpi.toFixed(1)+rk("wpi",true),U.wpi-O.wpi,true)
   +pcard("Runs per batter per innings",ri.us.toFixed(1),ri.us-ri.them,false)
+  +pcard("Balls faced per innings (per batter)",(tb.balls/tb.inns).toFixed(1),tb.balls/tb.inns-L.bat.bpi,false)
+  +pcard("Balls per dismissal",bpo.us.toFixed(1),bpo.us-bpo.them,false)
   +pcard("Strike rate",U.sr.toFixed(1)+rk("sr"),U.sr-O.sr,false);
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
@@ -211,12 +216,14 @@ function renderPlayer(){
  const p=PL.players[+$("pl").value], L=D.league, b=p.bat, w=p.bowl;
  $("plsub").textContent="Each figure shows the player, then the difference from the league average in brackets.";
  const few=[]; if(b.inns<4)few.push("only "+b.inns+" batting innings"); if(w&&w.balls<36)few.push("under 6 overs bowled");
- $("plnote").textContent=(few.length?"Small sample ("+few.join(", ")+"), so treat the differences with care. ":"")+"League average = every batter with 4+ innings ("+L.bat.n+" batters) and every bowler with 6+ overs ("+L.bowl.n+" bowlers). Runs (+x) is runs minus what an average batter makes in the same number of innings; wickets and wides and no-balls work the same way per over. Lower economy and fewer wides and no-balls are better.";
+ $("plnote").textContent=(few.length?"Small sample ("+few.join(", ")+"), so treat the differences with care. ":"")+"League average = every batter with 4+ innings ("+L.bat.n+" batters) and every bowler with 6+ overs ("+L.bowl.n+" bowlers). Runs (+x) is runs minus what an average batter makes in the same number of innings; wickets and wides and no-balls work the same way per over. Balls per dismissal is balls faced divided by times out, compared with the league average batter; a retired batter is not counted as out. Balls faced per innings is also against the league average batter (4+ innings). Lower economy and fewer wides and no-balls are better.";
  const avg=b.outs?b.runs/b.outs:null, sr=b.balls?100*b.runs/b.balls:null;
  $("plbat").innerHTML=pcard("Runs ("+b.inns+" innings)",b.runs,b.runs-b.inns*L.bat.rpi,false,0)
   +pcard("Runs per innings",(b.runs/b.inns).toFixed(1),b.runs/b.inns-L.bat.rpi,false)
   +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false)
-  +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false);
+  +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false)
+  +pcard("Balls faced per innings",(b.balls/b.inns).toFixed(1),b.balls/b.inns-L.bat.bpi,false)
+  +pcard("Balls per dismissal",b.outs?(b.balls/b.outs).toFixed(1):"–",b.outs?b.balls/b.outs-L.bat.bpo:null,false);
  if(!w){$("plbowl").innerHTML="";return;}
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov, x=w.wides+w.nb;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
