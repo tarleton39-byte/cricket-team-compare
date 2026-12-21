@@ -198,20 +198,20 @@ function gameSeries(){
   const othRn=oth.reduce((x,y)=>x+y.r,0)/oth.reduce((x,y)=>x+y.n,0),othBn=oth.reduce((x,y)=>x+y.b,0)/oth.reduce((x,y)=>x+y.n,0);
   const pc=(v,base,low)=>{const d=v-base,p=100*d/base;return {v,base,p,y:p};};
   out.push({g:gi+1,opp:short(o),m:{
-   "Runs":pc(us.r,mr),"Runs per batter":pc(us.r/us.n,othRn),"Balls faced":pc(us.b/us.n,othBn),"Strike rate":pc(100*us.r/us.b,sr),"Wickets lost":pc(us.o,mo,true),
+   "Team runs":pc(us.r,mr),"Runs per batter":pc(us.r/us.n,othRn),"Balls faced":pc(us.b/us.n,othBn),"Strike rate":pc(100*us.r/us.b,sr),"Wickets lost":pc(us.o,mo,true),
    "Runs conceded":pc(op.r,mr,true),"Wides + no-balls per over":(()=>{const bw=D.weeks.B[r],ub=bw[US],ob=Object.entries(bw).filter(e=>e[0]!==US).map(e=>e[1]);return ub?pc(6*ub.x/ub.b,6*ob.reduce((x,y)=>x+y.x,0)/ob.reduce((x,y)=>x+y.b,0),true):null;})(),"Wickets taken":pc(op.o,mo),"Opposition strike rate":pc(100*op.r/op.b,sr,true)}});
  });
  return out;
 }
-const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Runs per batter","#B8860B"],["Balls faced","#00838F"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"],["Wides + no-balls per over","#7A4FA0"]]};
-let metSel="Runs",metLeague=true;
+const LINES={Batting:[["Team runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Runs per batter","#B8860B"],["Balls faced","#00838F"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"],["Wides + no-balls per over","#7A4FA0"]]};
+let metSel="Team runs",metLeague=true;
 function setMetLeague(on){metLeague=on;drawMetric();}
-const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Runs per batter":"Average runs per batter in each game (our runs divided by the batters who went in).","Balls faced":"Average balls faced per batter in each game.","Wickets lost":"Wickets we lost batting. Lower is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better.","Wides + no-balls per over":"Wides and no-balls we bowled per over. Lower is better."};
+const METNOTE={"Team runs":"Our team's total batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Runs per batter":"Average runs per batter in each game (our runs divided by the batters who went in).","Balls faced":"Average balls faced per batter in each game.","Wickets lost":"Wickets we lost batting. Lower is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better.","Wides + no-balls per over":"Wides and no-balls we bowled per over. Lower is better."};
 function setMet(k){metSel=k;drawMetric();}
 function drawMetric(){
  const G=gameSeries(),k=metSel,W=940,H=360,L=56,R=16,T=24,B=58,n=G.length,pts=G.map(g=>g.m[k]);
  const vals=pts.filter(Boolean).flatMap(m=>metLeague?[m.v,m.base]:[m.v]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=1.5?0.25:hi0<=6?1:hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
- const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Runs"||k==="Wickets lost"||k==="Wickets taken")?0:k.indexOf("per over")>0?2:1,f=v=>v.toFixed(dec);
+ const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Team runs"||k==="Wickets lost"||k==="Wickets taken")?0:k.indexOf("per over")>0?2:1,f=v=>v.toFixed(dec);
  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} game by game" style="display:block">`;
  for(let v=lo;v<=hi+1e-9;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2DED2"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v}</text>`;
  G.forEach((g,i)=>{svg+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">Game ${g.g}</text><text x="${X(i)}" y="${H-B+36}" text-anchor="middle" font-size="11" fill="#55534D">${esc(g.opp)}</text>`;});
