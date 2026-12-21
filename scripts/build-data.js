@@ -12,9 +12,9 @@ const ADJUST_PLAYERS = {
   "Alphington United U12 - Sunday|Sebastian M.": { i: 4, r: 13, b: 51, o: 3 }, // 1, 4*, 6, 2
 };
 // Display names PlayHQ gets wrong for our own players (PlayHQ has their full first names).
-const NAME_OVERRIDES = { "Aarav J.": "Rav J.", "Maximilian K.": "Max K." };
+const NAME_OVERRIDES = { "Aarav J.": "Rav J.", "Maximilian K.": "Max K.", "Sebastian M.": "(sub) Sebastian M.", "Savir jai B.": "(sub) Jai B." };
 const ADD_PLAYERS = [
-  { n: "Lennox", t: "Alphington United U12 - Sunday", i: 1, r: 16, b: 35, o: 0, m: {} }, // 16* off 35, round 8
+  { n: "(sub) Lennox", t: "Alphington United U12 - Sunday", i: 1, r: 16, b: 35, o: 0, m: {} }, // 16* off 35, round 8
 ];
 
 async function gql(query, variables) {
