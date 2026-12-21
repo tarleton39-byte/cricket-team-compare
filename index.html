@@ -95,6 +95,16 @@ tbody th{font-weight:600;text-align:left}
 <div class="grid2" id="tables"></div>
 </section>
 
+<section class="col" style="gap:14px" id="plsec" hidden>
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div class="col" style="gap:4px"><h2 class="disp">Player vs league average</h2><div class="sub" id="plsub"></div></div>
+<div class="col" style="gap:6px"><label for="pl">Player</label><select id="pl"></select></div>
+</div>
+<div class="sub" id="plnote"></div>
+<div class="grid4" id="plbat"></div>
+<div class="grid4" id="plbowl"></div>
+</section>
+
 <div class="foot" id="foot"></div>
 </div>
 
@@ -161,6 +171,39 @@ function render(){
  if(comp){other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:#3B3A35"><span class="sw" style="background:var(--comp)"></span>Whole competition</div><div class="scroll"><table style="min-width:540px"><thead><tr><th class="l" style="width:22%">Batter</th><th class="l" style="width:28%">Team</th><th style="width:9%">Runs</th><th style="width:9%">Runs/inn</th><th style="width:9%">Avg</th><th style="width:9%">SR</th><th class="l" style="width:20%">Usually out</th></tr></thead><tbody>${D.compTop.map(p=>`<tr><th scope="row">${esc(p[0])}</th><td class="l"${p[1]===D.us?' style="font-weight:600;color:var(--usT)"':""}>${esc(short(p[1]))}</td><td style="font-weight:600">${p[3]}</td><td>${p[2]?(p[3]/p[2]).toFixed(1):"–"}</td><td>${f1(p[4])}</td><td>${f1(p[5])}</td><td class="l"><span class="chip">${HOW[p[6]]||p[6]}</span></td></tr>`).join("")}</tbody></table></div></div>`;}
  else{other=`<div class="card tcard"><div style="font-size:16px;font-weight:600;color:var(--oppT)"><span class="sw" style="background:var(--opp)"></span>${esc(short(opp))}</div><div class="scroll"><table><thead><tr><th class="l" style="width:26%">Batter</th><th style="width:10%">Inns</th><th style="width:10%">Runs</th><th style="width:10%">Runs/inn</th><th style="width:10%">Avg</th><th style="width:10%">SR</th><th class="l" style="width:28%">Usually out</th></tr></thead><tbody>${D.top[opp].map(row).join("")}</tbody></table></div></div>`;}
  $("tables").innerHTML=usTable+other;
+}
+
+// Player vs league average. Our totals come from players.json (the season tracker); league figures come from data.json.
+let PL=null;
+fetch("players.json",{cache:"no-store"}).then(r=>r.json()).then(p=>{PL=p;initPlayer();}).catch(()=>{});
+function initPlayer(){
+ const wait=setInterval(()=>{ if(!D||!D.league)return; clearInterval(wait);
+  $("plsec").hidden=false;
+  $("pl").innerHTML=PL.players.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
+  $("pl").onchange=renderPlayer; renderPlayer(); },100);
+}
+function pcard(label,value,diff,lowerBetter,unit){
+ let d="";
+ if(diff!=null&&!isNaN(diff)){const good=lowerBetter?diff<0:diff>0;const t=(Math.abs(diff)<0.05?"0":(diff>0?"+":"−")+Math.abs(diff).toFixed(unit===0?0:1));
+  d=`<span style="font-weight:600;color:${Math.abs(diff)<0.05?"#55534D":good?"#2F5A23":"#A84A0E"}">(${t})</span>`;}
+ return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
+}
+function renderPlayer(){
+ const p=PL.players[+$("pl").value], L=D.league, b=p.bat, w=p.bowl;
+ $("plsub").textContent="Each figure shows the player, then the difference from the league average in brackets.";
+ const few=[]; if(b.inns<4)few.push("only "+b.inns+" batting innings"); if(w&&w.balls<36)few.push("under 6 overs bowled");
+ $("plnote").textContent=(few.length?"Small sample ("+few.join(", ")+"), so treat the differences with care. ":"")+"League average = every batter with 4+ innings ("+L.bat.n+" batters) and every bowler with 6+ overs ("+L.bowl.n+" bowlers). Runs (+x) is runs minus what an average batter makes in the same number of innings; wickets and wides and no-balls work the same way per over. Lower economy and fewer wides and no-balls are better.";
+ const avg=b.outs?b.runs/b.outs:null, sr=b.balls?100*b.runs/b.balls:null;
+ $("plbat").innerHTML=pcard("Runs ("+b.inns+" innings)",b.runs,b.runs-b.inns*L.bat.rpi,false,0)
+  +pcard("Runs per innings",(b.runs/b.inns).toFixed(1),b.runs/b.inns-L.bat.rpi,false)
+  +pcard("Batting average",avg==null?"–":avg.toFixed(1),avg==null?null:avg-L.bat.avg,false)
+  +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false);
+ if(!w){$("plbowl").innerHTML="";return;}
+ const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov, x=w.wides+w.nb;
+ $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
+  +pcard("Economy",econ.toFixed(2),econ-L.bowl.econ,true)
+  +pcard("Wides + no-balls",x,x-ov*L.bowl.xpo,true)
+  +pcard("Wides + no-balls per over",(x/ov).toFixed(2),x/ov-L.bowl.xpo,true);
 }
 </script>
 </body>

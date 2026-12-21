@@ -1,0 +1,276 @@
+{
+ "updated": "2026-12-21",
+ "source": "Alphington United season tracker (Google Sheet), weeks 1-11",
+ "players": [
+  {
+   "n": "Max D.",
+   "bat": {
+    "inns": 9,
+    "runs": 75,
+    "balls": 168,
+    "outs": 6,
+    "fours": 7
+   },
+   "bowl": {
+    "inns": 8,
+    "balls": 93,
+    "runs": 55,
+    "wkts": 2,
+    "wides": 5,
+    "nb": 6
+   }
+  },
+  {
+   "n": "Angus D.",
+   "bat": {
+    "inns": 9,
+    "runs": 57,
+    "balls": 123,
+    "outs": 5,
+    "fours": 7
+   },
+   "bowl": {
+    "inns": 9,
+    "balls": 96,
+    "runs": 79,
+    "wkts": 0,
+    "wides": 3,
+    "nb": 13
+   }
+  },
+  {
+   "n": "Kipp D.",
+   "bat": {
+    "inns": 8,
+    "runs": 48,
+    "balls": 113,
+    "outs": 5,
+    "fours": 8
+   },
+   "bowl": {
+    "inns": 8,
+    "balls": 90,
+    "runs": 53,
+    "wkts": 5,
+    "wides": 2,
+    "nb": 10
+   }
+  },
+  {
+   "n": "Felix P.",
+   "bat": {
+    "inns": 8,
+    "runs": 38,
+    "balls": 94,
+    "outs": 6,
+    "fours": 6
+   },
+   "bowl": {
+    "inns": 8,
+    "balls": 90,
+    "runs": 67,
+    "wkts": 3,
+    "wides": 4,
+    "nb": 8
+   }
+  },
+  {
+   "n": "Milo B.",
+   "bat": {
+    "inns": 6,
+    "runs": 33,
+    "balls": 80,
+    "outs": 3,
+    "fours": 5
+   },
+   "bowl": {
+    "inns": 6,
+    "balls": 70,
+    "runs": 37,
+    "wkts": 2,
+    "wides": 1,
+    "nb": 6
+   }
+  },
+  {
+   "n": "Rav J.",
+   "bat": {
+    "inns": 9,
+    "runs": 23,
+    "balls": 132,
+    "outs": 8,
+    "fours": 1
+   },
+   "bowl": {
+    "inns": 9,
+    "balls": 96,
+    "runs": 82,
+    "wkts": 0,
+    "wides": 10,
+    "nb": 30
+   }
+  },
+  {
+   "n": "Xavier A.",
+   "bat": {
+    "inns": 8,
+    "runs": 18,
+    "balls": 95,
+    "outs": 5,
+    "fours": 0
+   },
+   "bowl": {
+    "inns": 8,
+    "balls": 120,
+    "runs": 53,
+    "wkts": 6,
+    "wides": 0,
+    "nb": 1
+   }
+  },
+  {
+   "n": "Max K.",
+   "bat": {
+    "inns": 8,
+    "runs": 16,
+    "balls": 132,
+    "outs": 5,
+    "fours": 1
+   },
+   "bowl": {
+    "inns": 8,
+    "balls": 98,
+    "runs": 72,
+    "wkts": 3,
+    "wides": 1,
+    "nb": 11
+   }
+  },
+  {
+   "n": "Lennox (sub)",
+   "bat": {
+    "inns": 1,
+    "runs": 16,
+    "balls": 35,
+    "outs": 0,
+    "fours": 1
+   },
+   "bowl": {
+    "inns": 1,
+    "balls": 12,
+    "runs": 2,
+    "wkts": 0,
+    "wides": 0,
+    "nb": 0
+   }
+  },
+  {
+   "n": "Tobey D.",
+   "bat": {
+    "inns": 9,
+    "runs": 15,
+    "balls": 107,
+    "outs": 7,
+    "fours": 1
+   },
+   "bowl": {
+    "inns": 9,
+    "balls": 114,
+    "runs": 97,
+    "wkts": 0,
+    "wides": 2,
+    "nb": 12
+   }
+  },
+  {
+   "n": "Freddie (sub)",
+   "bat": {
+    "inns": 5,
+    "runs": 13,
+    "balls": 44,
+    "outs": 3,
+    "fours": 2
+   },
+   "bowl": {
+    "inns": 5,
+    "balls": 72,
+    "runs": 39,
+    "wkts": 2,
+    "wides": 1,
+    "nb": 7
+   }
+  },
+  {
+   "n": "Sebastian M. (sub)",
+   "bat": {
+    "inns": 4,
+    "runs": 13,
+    "balls": 51,
+    "outs": 3,
+    "fours": 1
+   },
+   "bowl": {
+    "inns": 4,
+    "balls": 42,
+    "runs": 40,
+    "wkts": 3,
+    "wides": 0,
+    "nb": 3
+   }
+  },
+  {
+   "n": "Owen (sub)",
+   "bat": {
+    "inns": 2,
+    "runs": 12,
+    "balls": 31,
+    "outs": 1,
+    "fours": 2
+   },
+   "bowl": {
+    "inns": 2,
+    "balls": 30,
+    "runs": 26,
+    "wkts": 4,
+    "wides": 0,
+    "nb": 2
+   }
+  },
+  {
+   "n": "Jai (sub)",
+   "bat": {
+    "inns": 2,
+    "runs": 5,
+    "balls": 20,
+    "outs": 1,
+    "fours": 0
+   },
+   "bowl": {
+    "inns": 2,
+    "balls": 24,
+    "runs": 7,
+    "wkts": 1,
+    "wides": 1,
+    "nb": 3
+   }
+  },
+  {
+   "n": "Pravith (sub)",
+   "bat": {
+    "inns": 1,
+    "runs": 0,
+    "balls": 7,
+    "outs": 1,
+    "fours": 0
+   },
+   "bowl": {
+    "inns": 1,
+    "balls": 12,
+    "runs": 12,
+    "wkts": 2,
+    "wides": 2,
+    "nb": 0
+   }
+  }
+ ]
+}
