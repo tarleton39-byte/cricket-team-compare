@@ -66,9 +66,13 @@ async function build() {
   const current = Math.max(...grade.rounds.filter((r) => r.current).map((r) => r.number), 0);
   const rounds = grade.rounds.filter((r) => r.number && r.number <= current);
   const fixtures = await pool(rounds, 4, (r) => gql(Q_ROUND, { roundID: r.id }));
-  const gameIds = fixtures.flatMap((f) => f.discoverFixtureByRound.games)
-    .filter((g) => g.status && g.status.value !== "UPCOMING" && g.status.value !== "SCHEDULED").map((g) => g.id);
-  const games = await pool(gameIds, 6, (id) => gql(Q_GAME, { id }).then((d) => d.discoverGame).catch(() => null));
+  const gl = [];
+  fixtures.forEach((f, i) => f.discoverFixtureByRound.games
+    .filter((g) => g.status && g.status.value !== "UPCOMING" && g.status.value !== "SCHEDULED")
+    .forEach((g) => gl.push({ id: g.id, round: rounds[i].number })));
+  const games = await pool(gl, 3, (g) => gql(Q_GAME, { id: g.id }).then((d) => Object.assign(d.discoverGame, { round: g.round })).catch(() => null));
+  const weeks = {}; // round -> team -> that team's batting innings {r runs, b balls, o outs}; drives the game-by-game chart
+  const pairs = {}; // round -> team -> opponent
 
   const teams = {}, players = {}, bowlers = {};
   for (const g of games) {
@@ -102,7 +106,13 @@ async function build() {
           (innings[period] = innings[period] || []).push({ id, name: pl.player && pl.player.profile ? shortName(pl.player.profile) : null, runs, balls, out, mode });
         }
       }
+      const other = g[side === "home" ? "away" : "home"];
       for (const rows of Object.values(innings)) {
+        if (rows.some((x) => x.balls > 0)) {
+          weeks[g.round] = weeks[g.round] || {}; pairs[g.round] = pairs[g.round] || {};
+          weeks[g.round][team] = { r: rows.reduce((a, x) => a + x.runs, 0), b: rows.reduce((a, x) => a + x.balls, 0), o: rows.filter((x) => x.out).length };
+          pairs[g.round][team] = other && other.name;
+        }
         const T = teams[team] || (teams[team] = { i: 0, r: 0, b: 0, o: 0, m: {} });
         // An innings only counts if somebody faced a ball. Cancelled or forfeited games can still list batters
         // with zero balls, which was inflating innings counts (and so runs and wickets per innings).
@@ -144,6 +154,7 @@ async function build() {
     grade: `${grade.name} · Eastern Cricket Association · ${grade.season ? grade.season.name : ""}`,
     us: US, ladder, teams, top, league,
     compTop: all.map((P) => { const r = row(P); return [r[0], P.t, ...r.slice(1)]; }),
+    weeks: { games: Object.keys(weeks).map(Number).filter((r) => weeks[r][US]).sort((x, y) => x - y).map((r) => [r, pairs[r][US]]), W: weeks },
     games: games.filter(Boolean).length,
   };
 }
