@@ -101,9 +101,11 @@ tbody th{font-weight:600;text-align:left}
 <div class="col" style="gap:6px"><label for="pl">Player</label><select id="pl"></select></div>
 </div>
 <div class="sub" id="plnote"></div>
+<h3 class="disp" style="font-size:20px;margin:6px 0 0">Batting</h3>
 <div class="grid4" id="plbat"></div>
-<div class="grid4" id="plbowl"></div>
 <div class="grid4" id="pldis"></div>
+<h3 class="disp" id="bowlh" style="font-size:20px;margin:10px 0 0">Bowling</h3>
+<div class="grid4" id="plbowl"></div>
 </section>
 
 <div class="foot" id="foot"></div>
@@ -195,6 +197,7 @@ function pcard(label,value,diff,lowerBetter,unit){
  return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
 }
 function renderTeam(){
+ $("bowlh").hidden=false;
  const U=M[D.us], O=M.__comp, T=D.teams[D.us], L=D.league, P=PL.players.filter(p=>p.bowl);
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, ok=r=>r[4]!=null&&r[2]>=4;
  const ri={us:mean(D.compTop.filter(r=>r[1]===D.us&&r[2]>=4).map(r=>r[3]/r[2])),them:mean(D.compTop.filter(r=>r[1]!==D.us&&r[2]>=4).map(r=>r[3]/r[2]))};
@@ -234,6 +237,7 @@ function renderPlayer(){
   +pcard("Strike rate",sr==null?"–":sr.toFixed(1),sr==null?null:sr-L.bat.sr,false)
   +pcard("Balls faced per innings",(b.balls/b.inns).toFixed(1),b.balls/b.inns-L.bat.bpi,false)
   +pcard("Balls per dismissal",b.outs?(b.balls/b.outs).toFixed(1):"–",b.outs?b.balls/b.outs-L.bat.bpo:null,false);
+ $("bowlh").hidden=!w;
  if(!w){$("plbowl").innerHTML="";return;}
  const ov=w.balls/6, ox=Math.trunc(w.balls/6)+"."+(w.balls%6), econ=w.runs/ov, x=w.wides+w.nb;
  $("plbowl").innerHTML=pcard("Wickets ("+ox+" overs)",w.wkts,w.wkts-ov*L.bowl.wpo,false)
