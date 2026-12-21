@@ -185,7 +185,8 @@ function pcard(label,value,diff,lowerBetter,unit){
   d=`<span style="font-weight:600;color:${Math.abs(diff)<0.05?"#55534D":good?"#2F5A23":"#A84A0E"}">(${t})</span>`;}
  return `<div class="card" style="padding:20px"><div class="sub" style="font-size:14px;font-weight:500">${label}</div><div class="disp" style="font-size:32px;font-weight:600;line-height:1.2">${value} ${d}</div></div>`;
 }
-let chartTab="Batting";
+let chartTab="Batting";const HIDE={};
+function setLine(k,on){HIDE[k]=!on;drawChart();}
 function setTab(t){chartTab=t;drawChart();}
 function gameSeries(){
  const US=D.us,Wk=D.weeks.W,mean=a=>a.reduce((x,y)=>x+y,0)/a.length,out=[];
@@ -209,6 +210,7 @@ function drawChart(){
  svg+=`<text x="${L+4}" y="${Y(0)-6}" font-size="12" fill="#55534D">League average</text><text x="${L}" y="12" font-size="12" fill="#55534D">More than average</text><text x="${L}" y="${H-B-4}" font-size="12" fill="#55534D">Less than average</text>`;
  G.forEach((g,i)=>{svg+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle" font-size="13" font-weight="600" fill="#1C1B18">Game ${g.g}</text><text x="${X(i)}" y="${H-B+36}" text-anchor="middle" font-size="11" fill="#55534D">${esc(g.opp)}</text>`;});
  for(const [k,col] of defs){
+  if(HIDE[k])continue;
   const pts=G.map((g,i)=>g.m[k]?[X(i),Y(clip(g.m[k].y)),g]:null);
   const seg=pts.filter(Boolean);
   if(seg.length>1)svg+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${seg.map(p=>p[0]+","+p[1]).join(" ")}"/>`;
@@ -216,7 +218,7 @@ function drawChart(){
  }
  svg+="</svg>";
  const tabs=Object.keys(LINES).map(t=>`<button onclick="setTab('${t}')" style="font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid ${t===chartTab?"#1D4F91":"#DDD8CA"};background:${t===chartTab?"#E4ECF7":"#fff"};color:${t===chartTab?"#1D4F91":"#55534D"};cursor:pointer">${t}</button>`).join(" ");
- const leg=defs.map(([k,col])=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;height:4px;border-radius:2px;background:${col}"></span>${k}</span>`).join("");
+ const leg=defs.map(([k,col])=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" ${HIDE[k]?"":"checked"} onchange="setLine('${k}',this.checked)" style="accent-color:${col};width:16px;height:16px;margin:0"><span style="width:14px;height:4px;border-radius:2px;background:${col}"></span>${k}</label>`).join("");
  $("plchart").innerHTML=`<div class="card" style="padding:16px 12px 8px"><div style="display:flex;gap:8px;padding:0 8px 8px;flex-wrap:wrap;align-items:center">${tabs}</div><div style="display:flex;gap:18px;flex-wrap:wrap;padding:0 8px 8px">${leg}</div>${svg}<div class="sub" style="font-size:13px;padding:4px 8px 8px">Each point is one game: our figure against the average of all other teams' innings in the same round, as a percentage. Above the line means more than the league average and below means less, so for wickets lost, runs conceded and opposition strike rate, higher is worse. Points beyond 100% are pinned to the edge. Hover a point for the raw figures. Batting uses our innings and bowling uses the opposition's innings.</div></div>`;
 }
 function renderTeam(){
