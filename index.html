@@ -203,12 +203,13 @@ function gameSeries(){
  return out;
 }
 const LINES={Batting:[["Runs","#2B5FA8"],["Strike rate","#D9731F"],["Wickets lost","#2F5A23"],["Balls per dismissal","#7A4FA0"]],Bowling:[["Wickets taken","#2B5FA8"],["Runs conceded","#D9731F"],["Opposition strike rate","#2F5A23"]]};
-let metSel="Runs";
+let metSel="Runs",metLeague=true;
+function setMetLeague(on){metLeague=on;drawMetric();}
 const METNOTE={"Runs":"Our batting runs in each game.","Strike rate":"Our runs per 100 balls faced.","Wickets lost":"Wickets we lost batting. Lower is better.","Balls per dismissal":"Balls we faced for each wicket lost. Higher is better.","Runs conceded":"Runs the opposition scored against us. Lower is better.","Wickets taken":"Wickets we took bowling. Higher is better.","Opposition strike rate":"The opposition's runs per 100 balls. Lower is better."};
 function setMet(k){metSel=k;drawMetric();}
 function drawMetric(){
  const G=gameSeries(),k=metSel,W=940,H=360,L=56,R=16,T=24,B=58,n=G.length,pts=G.map(g=>g.m[k]);
- const vals=pts.filter(Boolean).flatMap(m=>[m.v,m.base]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
+ const vals=pts.filter(Boolean).flatMap(m=>metLeague?[m.v,m.base]:[m.v]),lo=Math.min(0,...vals),hi0=Math.max(...vals),step=hi0<=12?2:hi0<=30?5:hi0<=60?10:hi0<=120?20:25,hi=Math.ceil(hi0/step)*step;
  const X=i=>L+50+(W-L-R-100)*(n===1?0.5:i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1)),dec=(k==="Runs"||k.indexOf("Wickets")===0)?0:1,f=v=>v.toFixed(dec);
  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} game by game" style="display:block">`;
  for(let v=lo;v<=hi+1e-9;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2DED2"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#55534D">${v}</text>`;
@@ -216,10 +217,10 @@ function drawMetric(){
  const line=(key,col,dash,label)=>{const p=G.map((g,i)=>g.m[k]?[X(i),Y(g.m[k][key]),g.m[k][key],g]:null).filter(Boolean);
   svg+=`<polyline fill="none" stroke="${col}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':""} stroke-linejoin="round" points="${p.map(q=>q[0]+","+q[1]).join(" ")}"/>`;
   p.forEach(q=>{svg+=`<circle cx="${q[0]}" cy="${q[1]}" r="${dash?4:5.5}" fill="${col}" stroke="#fff" stroke-width="1.5"><title>Game ${q[3].g} vs ${esc(q[3].opp)}: ${label} ${f(q[2])}</title></circle>`;if(!dash)svg+=`<text x="${q[0]}" y="${q[1]-12}" text-anchor="middle" font-size="13" font-weight="600" fill="${col}">${f(q[2])}</text>`;});};
- line("base","#948F80",true,"league average");line("v","#2B5FA8",false,"Alphington");
+ if(metLeague)line("base","#948F80",true,"league average");line("v","#2B5FA8",false,"Alphington");
  svg+="</svg>";
  const sel=`<select id="metsel" onchange="setMet(this.value)" style="font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid #DDD8CA;background:#fff">${Object.keys(METNOTE).map(m=>`<option${m===k?" selected":""}>${m}</option>`).join("")}</select>`;
- const leg=`<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;height:4px;border-radius:2px;background:#2B5FA8"></span>Alphington</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;border-top:3px dashed #948F80"></span>League average that round</span>`;
+ const leg=`<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:14px;height:4px;border-radius:2px;background:#2B5FA8"></span>Alphington</span><label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" ${metLeague?"checked":""} onchange="setMetLeague(this.checked)" style="accent-color:#948F80;width:16px;height:16px;margin:0"><span style="width:14px;border-top:3px dashed #948F80"></span>League average that round</label>`;
  $("metchart").innerHTML=`<div class="card" style="padding:16px 12px 8px"><div style="display:flex;gap:12px;padding:0 8px 8px;flex-wrap:wrap;align-items:center"><label for="metsel" style="font-size:14px;font-weight:600">Measure</label>${sel}<span class="sub">${METNOTE[k]}</span></div><div style="display:flex;gap:18px;flex-wrap:wrap;padding:0 8px 8px">${leg}</div>${svg}<div class="sub" style="font-size:13px;padding:4px 8px 8px">Raw figures, game by game. The league average is the average of all other teams' innings in the same round. Batting measures use our innings and bowling measures use the opposition's innings. Hover a point for the figure.</div></div>`;
 }
 function drawChart(){
